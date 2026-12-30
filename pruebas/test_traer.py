@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from atajo import ErrorAtajo
+from atajo.catalogo import validar
 from atajo.traer import AGENTE, consulta, convertir, pedir, traer
 
 GRABADO = (Path(__file__).parent / "grabado" / "wikidata.json").read_bytes()
@@ -31,7 +32,7 @@ def servicio(*respuestas):
 def test_convierte_la_respuesta_y_se_identifica():
     enviar, pedidos = servicio(GRABADO)
     juegos = traer(tamano=500, enviar=enviar, esperar=None)
-    assert [j["juego"] for j in juegos] == ["Juego de ejemplo uno", "Sample game two", "Juego de ejemplo uno (2016)"]
+    assert [j["juego"] for j in juegos] == ["Juego de ejemplo uno (1993)", "Sample game two", "Juego de ejemplo uno (2016)"]
     assert juegos[0]["plataforma"] == ["Wii", "computadora personal"]
     assert juegos[0]["fuente"] == ["http://www.wikidata.org/entity/Q1000001"]
     assert pedidos[0].get_header("User-agent") == AGENTE
@@ -76,3 +77,13 @@ def test_la_consulta_pide_el_nombre_en_espanol_o_en_ingles_valor_por_valor():
     filas = grafo.query(consulta(10, 0), initNs=prefijos)
     [fila] = [{str(v): {"value": str(f[v])} for v in filas.vars if f[v] is not None} for f in filas]
     assert convertir([fila])[0]["plataforma"] == ["PlayStation 2", "Wii", "computadora personal"]
+
+
+def test_los_homonimos_no_se_pierden():
+    def fila(q, anio=None):
+        datos = {"juego": {"value": f"http://www.wikidata.org/entity/{q}"}, "nombreEn": {"value": "Twin"}}
+        return {**datos, **({"anio": {"value": anio}} if anio else {})}
+
+    juegos = convertir([fila("Q1", "1990"), fila("Q2", "2005"), fila("Q3", "2005"), fila("Q4"), fila("Q1", "1990")])
+    assert [j["juego"] for j in juegos] == ["Twin (1990)", "Twin (2005)", "Twin (2005, Q3)", "Twin (Q4)"]
+    assert validar(juegos)

@@ -17,6 +17,11 @@ def normalizar(texto):
     return " ".join(ROMANOS.get(p, p) for p in palabras)
 
 
+def sin_anio(titulo):
+    """El título sin el año entre paréntesis que distingue a dos juegos homónimos."""
+    return re.sub(r" \((?:(?:19|20)\d\d|Q\d+)(?:, Q\d+)?\)$", "", titulo)
+
+
 def a_un_error(a, b):
     """Dice si dos textos difieren en a lo más una tecla: cambiada, de más, de menos o dos invertidas."""
     if a == b:
@@ -42,14 +47,14 @@ def buscar(juegos, consulta):
     if not isinstance(consulta, str) or not normalizar(consulta):
         raise ErrorAtajo("Escribe el nombre de un juego; llegó un texto vacío.")
     q = normalizar(consulta)
-    nombres = [(normalizar(j["juego"]), j) for j in juegos]
-    exactos = [j for n, j in nombres if n == q]
+    nombres = [((normalizar(j["juego"]), normalizar(sin_anio(j["juego"]))), j) for j in juegos]
+    exactos = [j for formas, j in nombres if q in formas]
     if exactos:
         return exactos
     if len(q) >= 4:
-        parecidos = [j for n, j in nombres if _numeros(n) == _numeros(q) and a_un_error(q, n)]
+        parecidos = [j for formas, j in nombres if any(_numeros(n) == _numeros(q) and a_un_error(q, n) for n in formas)]
         if parecidos:
             return parecidos
     if len(q) >= 3:
-        return [j for n, j in nombres if f" {q} " in f" {n} "]
+        return [j for (n, _), j in nombres if f" {q} " in f" {n} "]
     return []

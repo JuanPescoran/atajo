@@ -48,3 +48,17 @@ describe('propiedades', () => {
     expect(razon(paso, new Map([['doom', 'Doom']]))).toBe('saga Doom: 46,5 % (lo compartes con Doom)')
   })
 })
+
+describe('homónimos', () => {
+  const lista = ['God of War (2005)', 'God of War (2018)', 'God of War II'].map((juego) => ({ ...solo, juego }))
+
+  it.each([
+    ['god of war', ['God of War (2005)', 'God of War (2018)']],
+    ['God of War (2005)', ['God of War (2005)']],
+    ['god of war 2018', ['God of War (2018)']],
+    ['god of wat', ['God of War (2005)', 'God of War (2018)']],
+    ['dom', []],
+  ])('busca «%s»', (consulta, esperado) => {
+    expect(buscar(lista, consulta).map((j) => j.juego)).toEqual(esperado)
+  })
+})
