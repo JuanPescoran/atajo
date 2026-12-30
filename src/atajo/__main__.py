@@ -75,6 +75,7 @@ def _medir(args):
 
 def _traer(args):
     juegos = traer(args.paginas, args.tamano, args.pausa)
+    args.salida.parent.mkdir(parents=True, exist_ok=True)
     armar.escribir(juegos, args.salida)
     print(f"{len(juegos)} juegos guardados en {args.salida}")
 

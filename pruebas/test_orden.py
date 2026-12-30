@@ -3,7 +3,7 @@ import json
 import pytest
 
 from atajo import ErrorAtajo, casos, catalogo
-from atajo.__main__ import elegir, principal
+from atajo.__main__ import MEDICION, elegir, principal, tabla
 
 
 def cerca(a, b):
@@ -47,3 +47,15 @@ def test_si_hay_dos_pregunta():
 def test_los_casos_de_paridad_estan_al_dia():
     guardados = json.loads(casos.SALIDA.read_text(encoding="utf-8"))
     cerca(json.loads(json.dumps(casos.casos(catalogo.leer()))), guardados)
+
+
+def test_el_readme_muestra_la_medicion_publicada():
+    medicion = json.loads(MEDICION.read_text(encoding="utf-8"))
+    assert tabla(medicion) in (catalogo.RUTA.parents[1] / "README.md").read_text(encoding="utf-8")
+
+
+def test_traer_guarda_en_una_carpeta_nueva(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr("atajo.__main__.traer", lambda *_: catalogo.leer()[:3])
+    destino = tmp_path / "salida" / "c.json"
+    assert principal(["traer", "--salida", str(destino)]) == 0
+    assert len(catalogo.leer(destino)) == 3
