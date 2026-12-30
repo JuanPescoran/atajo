@@ -12,22 +12,6 @@ Contenido de Wikipedia bajo CC BY-SA 4.0 (https://creativecommons.org/licenses/b
 - se unificaron «2K Games», «Namco Bandai» y «Warner Bros. Games», y se quitaron «Various» y «Multi-platform»;
 - sagas que la tabla de ventas no trae, deducidas del título; BioShock, Burnout, Donkey Kong y Pac-Man se nombraron a mano porque sus títulos las comparten.
 
-## Pendiente: cotejar 15 filas
+## Cotejo
 
-Las siguientes filas se eligieron al azar (semilla 15) y **todavía no se compararon con la página**.
-
-- [ ] Adventure (1980): Atari, Inc.
-- [ ] Age of Empires II (1999): Ensemble Studios, Microsoft
-- [ ] Animal Crossing: New Horizons (2020): Nintendo EPD, Nintendo
-- [ ] Assassin's Creed IV: Black Flag (2013): Ubisoft Montreal, Ubisoft
-- [ ] Call of Duty 4: Modern Warfare (2007): Infinity Ward, Activision
-- [ ] Call of Duty: Black Ops Cold War (2020): Treyarch, Raven Software, Activision
-- [ ] Command & Conquer: Red Alert (1996): Westwood Studios
-- [ ] Dance Dance Revolution (1998): Bemani, Konami
-- [ ] Fable II (2008): Lionhead Studios, Microsoft Game Studios
-- [ ] Indiana Jones and the Fate of Atlantis (1992): LucasArts
-- [ ] Pokémon Gold / Silver / Crystal (1999): Game Freak, Nintendo
-- [ ] Pokémon Sun / Moon / Ultra Sun / Ultra Moon (2016): Game Freak, Nintendo, The Pokémon Company
-- [ ] Robotron: 2084 (1982): Vid Kidz, Williams Electronics
-- [ ] The Elder Scrolls IV: Oblivion (2006): Bethesda Game Studios, 2K, Bethesda Softworks
-- [ ] Wii Sports (2006): Nintendo EAD, Nintendo
+Un revisor que no armó el catálogo comparó 30 filas al azar (semilla 7) con las dos páginas y halló bien las 30 en los datos tomados de ellas: 27 de la lista de los mejores y 3 solo de ventas. Leyó las páginas con una herramienta que resume, no el HTML. Las sagas deducidas del título no salen de la página. Las demás filas no se cotejaron.

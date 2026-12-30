@@ -17,5 +17,11 @@
 | Las razones son los términos del puntaje: atributo, juego tuyo y aporte | Suman 100 % y no hay nada fuera del cálculo | Resumir por atributo |
 | Se sugieren solo juegos que comparten algo; si faltan, se avisa | Mejor menos que un relleno | Completar con otros |
 | La lista termina antes que repetir saga seguida | La regla se cumple siempre | Romper la regla para llegar al número |
-| No se adoptó quitar plataforma y década ni elevar el peso al cuadrado | En validación ninguna mejoró y ambas bajaron sin sesgo | Ajustar sobre los usuarios de prueba |
-| Se miden dos escenarios, con y sin sesgo a lo popular | Muestra cuánto depende el resultado de la popularidad sembrada | Publicar uno solo |
+| La medición usa 20 semillas; el intervalo va de la peor a la mejor | Una sola semilla cambiaba las conclusiones | Remuestrear usuarios de una semilla |
+| Solo se afirma que un método gana si queda arriba en las 20 | No hay que interpretar medias cercanas | Comparar solo medias |
+| Cuatro escenarios: con y sin sesgo popular, con y sin gustos de plataforma y década | Muestra cuánto resultado fabrican los usuarios sintéticos | Publicar solo el original |
+| No se adoptó quitar plataforma y década ni elevar el peso al cuadrado | En validación ninguna subió en las 20 semillas | Ajustar sobre las semillas de prueba |
+| La medición suma el resultado de cada juego por separado | Da el mismo orden y tarda minutos, no horas; una prueba lo compara con el producto | Recalcular PageRank por usuario |
+| Porcentajes a un decimal por restos mayores | Suman 100 y se redondean igual en los dos motores | El formato de cada lenguaje |
+| Los homónimos llevan el año en el nombre | Así los distinguen catálogo, búsqueda y pantalla sin campo nuevo | Un campo aparte que cada pantalla deba recordar |
+| BioShock, Burnout, Donkey Kong y Pac-Man se marcan a mano como saga | Sus títulos la muestran y la regla general no la ve | Una regla de prefijos que une de más |
