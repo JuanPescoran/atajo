@@ -1,58 +1,296 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import datos from '../../../datos/catalogo.json'
-import { aviso, construirGrafo, razon, recomendar } from '../nucleo/motor'
-import { buscar, ErrorAtajo } from '../nucleo/texto'
+import { construirGrafo, type Sugerencia } from '../nucleo/motor'
+import type { Juego } from '../nucleo/texto'
+import { calcular, estaciones, MAXIMO, MINIMO, NOMBRE_TIPO, porciento, type Estacion } from './camino'
+import { Entrada } from './Entrada'
+import { Cielo, Luz, type Arco } from './Lienzo'
+import { Medicion } from './Medicion'
 
-const juegos = datos.juegos
+const juegos: readonly Juego[] = datos.juegos
 const grafo = construirGrafo(juegos)
-const nombres = new Map(juegos.map((j) => [j.id, j.juego]))
+const porId = new Map(juegos.map((j) => [j.id, j]))
 
-function sugerir(textos: string[]) {
-  try {
-    const ids = textos.map((texto) => {
-      const hallados = buscar(juegos, texto)
-      if (hallados.length === 1) return hallados[0]!.id
-      if (!hallados.length) throw new ErrorAtajo(`No encontré «${texto}»; prueba con otro nombre.`)
-      const titulos = hallados.slice(0, 8).map((j) => j.juego)
-      throw new ErrorAtajo(`«${texto}» puede ser: ${titulos.join('; ')}. Escribe el título completo.`)
-    })
-    const lista = recomendar(grafo, ids, { cuantos: 5 })
-    return { lista, falta: aviso(grafo, ids, lista, 5), error: '' }
-  } catch (error) {
-    if (!(error instanceof ErrorAtajo)) throw error
-    return { lista: [], falta: '', error: error.message }
+interface Ranura {
+  llave: number
+  texto: string
+  id: string | null
+}
+
+const ranura = (llave: number, id: string | null = null): Ranura => ({
+  llave,
+  id,
+  texto: id ? porId.get(id)!.juego : '',
+})
+const EJEMPLO = ['doom', 'super-mario-world', 'chrono-trigger']
+const vacias = () => Array.from({ length: MINIMO }, (_, i) => ranura(i))
+
+function useAncho(consulta: string) {
+  const [cumple, setCumple] = useState(() => matchMedia(consulta).matches)
+  useEffect(() => {
+    const medio = matchMedia(consulta)
+    const cambiar = () => setCumple(medio.matches)
+    medio.addEventListener('change', cambiar)
+    return () => medio.removeEventListener('change', cambiar)
+  }, [consulta])
+  return cumple
+}
+
+function arcosDe(sugerencias: Sugerencia[], visibles: Estacion[], colores: Map<string, number>, solo: boolean) {
+  const arcos = new Map<string, Arco>()
+  for (const sugerencia of sugerencias) {
+    for (const estacion of estaciones(sugerencia.camino)) {
+      if (!visibles.some((v) => v.clave === estacion.clave)) continue
+      for (const { id, aporte } of estacion.con) {
+        const color = colores.get(id)!
+        const grosor = solo ? 1.2 + Math.min(aporte / 9, 3) : 1.2
+        const comun = { color, grosor, carril: color }
+        arcos.set(`${id}>${estacion.clave}`, { ...comun, de: `j:${id}`, a: `e:${estacion.clave}`, paso: 1 })
+        arcos.set(`${estacion.clave}>${sugerencia.id}>${color}`, {
+          ...comun,
+          de: `e:${estacion.clave}`,
+          a: `d:${sugerencia.id}`,
+          paso: 2,
+        })
+      }
+    }
   }
+  return [...arcos.values()]
 }
 
 export function App() {
-  const [textos, setTextos] = useState(['Doom', 'Tetris', 'The Legend of Zelda'])
-  const { lista, falta, error } = sugerir(textos)
+  const [ranuras, setRanuras] = useState(() => EJEMPLO.map((id, i) => ranura(i, id)))
+  const [tocado, setTocado] = useState<string | null>(null)
+  const [abierto, setAbierto] = useState(false)
+  const escena = useRef<HTMLDivElement>(null)
+  const columnas = useAncho('(min-width: 900px)')
+
+  const usados = new Set<string>()
+  const repetidas = new Set<number>()
+  const colores = new Map<string, number>()
+  ranuras.forEach((r, i) => {
+    if (!r.id) return
+    if (usados.has(r.id)) repetidas.add(r.llave)
+    else colores.set(r.id, i)
+    usados.add(r.id)
+  })
+  const ids = [...colores.keys()]
+  const { lista, falta, error } = calcular(grafo, ids)
+  const posicion = Math.max(0, lista.findIndex((s) => s.id === tocado))
+  const elegido = lista.find((s) => s.id === tocado) ?? (columnas ? undefined : lista[0])
+
+  const todas = elegido
+    ? estaciones(elegido.camino)
+    : estaciones(lista.flatMap((s) => s.camino)).map((e) => ({ ...e, total: e.total / lista.length }))
+  const tope = columnas ? 8 : 4
+  const visibles = abierto && elegido ? todas : todas.slice(0, todas.length > tope + 1 ? tope : tope + 1)
+  const resto = todas.slice(visibles.length)
+  const arcos = arcosDe(elegido ? [elegido] : lista, visibles, colores, Boolean(elegido))
+
+  const cambiar = (llave: number, nueva: Partial<Ranura>) => {
+    setRanuras(ranuras.map((r) => (r.llave === llave ? { ...r, ...nueva } : r)))
+    setTocado(null)
+    setAbierto(false)
+  }
+  const mover = (paso: number) => {
+    setTocado(lista[(posicion + paso + lista.length) % lista.length]!.id)
+    setAbierto(false)
+  }
+  const vacio = ranuras.every((r) => !r.texto)
 
   return (
-    <main>
-      <h1>Atajo</h1>
-      {textos.map((texto, i) => (
-        <p key={i}>
-          <label>
-            Juego {i + 1}{' '}
-            <input value={texto} onChange={(e) => setTextos(textos.with(i, e.target.value))} />
-          </label>
-        </p>
-      ))}
-      {error && <p role="alert">{error}</p>}
-      {falta && <p role="status">{falta}</p>}
-      <ol>
-        {lista.map((sugerencia) => (
-          <li key={sugerencia.id}>
-            {sugerencia.juego}
-            <ul>
-              {sugerencia.camino.map((paso) => (
-                <li key={`${paso.tipo}:${paso.valor}:${paso.con}`}>{razon(paso, nombres)}</li>
+    <>
+      <header className="barra">
+        <span className="marca">
+          <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+            <path d="M3 3h10v10H3zM19 19h10v10H19z" />
+            <path d="M6 26 26 6" fill="none" stroke="currentColor" strokeWidth="4" />
+            <circle cx="6" cy="26" r="4.5" />
+            <circle cx="26" cy="6" r="4.5" />
+          </svg>
+          Atajo
+        </span>
+        <a href="#medicion">¿Le gana a lo popular?</a>
+      </header>
+
+      <main>
+        <section className="juego" aria-labelledby="titulo">
+          <Cielo grafo={grafo} elegidos={ids.map((id) => ({ id, color: colores.get(id)! }))} />
+          <h1 id="titulo">De tus juegos a uno nuevo</h1>
+          <div className="escena" ref={escena} data-forma={columnas ? 'columnas' : 'tramos'} data-solo={elegido ? 'si' : 'no'}>
+            <Luz escena={escena} arcos={arcos} />
+
+            <div className="tuyos" role="group" aria-label="Juegos que te gustaron">
+              {ranuras.map((r, i) => (
+                <Entrada
+                  key={r.llave}
+                  numero={i + 1}
+                  color={i}
+                  juegos={juegos}
+                  elegido={r.id ? porId.get(r.id)! : null}
+                  texto={r.texto}
+                  repetido={repetidas.has(r.llave)}
+                  alEscribir={(texto) => cambiar(r.llave, { texto, id: null })}
+                  alElegir={(j) => cambiar(r.llave, { texto: j.juego, id: j.id })}
+                  alQuitar={
+                    ranuras.length > MINIMO ? () => setRanuras(ranuras.filter((o) => o.llave !== r.llave)) : undefined
+                  }
+                />
               ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </main>
+              <div className="acciones">
+                {ranuras.length < MAXIMO && (
+                  <button type="button" onClick={() => setRanuras([...ranuras, ranura(Math.max(...ranuras.map((r) => r.llave)) + 1)])}>
+                    + Otro juego
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRanuras(vacio ? EJEMPLO.map((id, i) => ranura(i, id)) : vacias())
+                    setTocado(null)
+                  }}
+                >
+                  {vacio ? 'Probar un ejemplo' : 'Vaciar'}
+                </button>
+              </div>
+            </div>
+
+            {(error || falta) && (
+              <p className={lista.length ? 'aviso' : 'aviso grande'} role={error ? 'alert' : 'status'}>
+                {error || falta}
+              </p>
+            )}
+
+            {lista.length > 0 && (
+              <>
+                <div className="comparten">
+                  <h2>Lo que comparten</h2>
+                  <ul>
+                    {visibles.map((e) => (
+                      <li key={e.clave} data-nodo={`e:${e.clave}`} className="estacion">
+                        <span>
+                          <small>{NOMBRE_TIPO[e.tipo]}</small> {e.tipo === 'decada' ? `de ${e.valor}` : e.valor}
+                        </span>
+                        {elegido && (
+                          <b>
+                            {porciento(e.total)}
+                            <i aria-hidden="true">
+                              {e.con.map((c) => (
+                                <i key={c.id} className={`punto luz${colores.get(c.id)}`} />
+                              ))}
+                            </i>
+                            <span className="oculto">
+                              , con {e.con.map((c) => porId.get(c.id)!.juego).join(' y ')}
+                            </span>
+                          </b>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  {(resto.length > 0 || (abierto && elegido && todas.length > tope + 1)) && (
+                    <button type="button" className="mas" onClick={() => setAbierto(!abierto)} disabled={!elegido}>
+                      {!elegido
+                        ? `y ${resto.length} atributos más`
+                        : resto.length
+                          ? `Ver ${resto.length} atributos más (${porciento(resto.reduce((t, e) => t + e.total, 0))})`
+                          : 'Ver menos'}
+                    </button>
+                  )}
+                </div>
+
+                <div className="destinos">
+                  <h2>Sugeridos</h2>
+                  <ol aria-live="polite">
+                    {lista.map((s, i) => {
+                      const juego = porId.get(s.id)!
+                      const oculto = !columnas && s !== elegido
+                      return (
+                        <li key={s.id} hidden={oculto}>
+                          <button
+                            type="button"
+                            className="destino"
+                            data-nodo={`d:${s.id}`}
+                            aria-pressed={columnas ? s === elegido : undefined}
+                            onClick={() => {
+                              setTocado(columnas && s.id === tocado ? null : s.id)
+                              setAbierto(false)
+                            }}
+                          >
+                            <span className="orden">{i + 1}</span>
+                            <strong>{s.juego}</strong>
+                            <small>
+                              {[juego.anio, juego.genero].filter(Boolean).join(', ')}
+                            </small>
+                            <span className="mezcla" aria-hidden="true">
+                              {ids.map((id) => (
+                                <span
+                                  key={id}
+                                  className={`luz${colores.get(id)}`}
+                                  style={{ flexGrow: s.camino.reduce((t, p) => (p.con === id ? t + p.aporte : t), 0) }}
+                                />
+                              ))}
+                            </span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ol>
+                  {columnas ? (
+                    <button type="button" className="todos" disabled={!elegido} onClick={() => setTocado(null)}>
+                      {elegido ? 'Ver todos los caminos' : 'Toca un juego para ver solo su camino'}
+                    </button>
+                  ) : (
+                    <div className="paso">
+                      <button type="button" onClick={() => mover(-1)} aria-label="Sugerido anterior">
+                        ‹
+                      </button>
+                      <span>
+                        {posicion + 1} de {lista.length}
+                      </span>
+                      <button type="button" onClick={() => mover(1)} aria-label="Sugerido siguiente">
+                        ›
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+
+          {elegido && (
+            <div className="razones">
+              <h2>
+                Cómo se llega a {elegido.juego}
+              </h2>
+              <ul>
+                {ids.map((id) => {
+                  const suyos = elegido.camino.filter((p) => p.con === id)
+                  if (!suyos.length) return null
+                  return (
+                    <li key={id} className={`luz${colores.get(id)}`}>
+                      <b>{porciento(suyos.reduce((t, p) => t + p.aporte, 0))}</b> desde {porId.get(id)!.juego}
+                      <span>
+                        {suyos.map((p) => `${NOMBRE_TIPO[p.tipo]} ${p.tipo === 'decada' ? 'de ' : ''}${p.valor} ${porciento(p.aporte)}`).join(' · ')}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+              {ids
+                .filter((id) => !elegido.camino.some((p) => p.con === id))
+                .map((id) => (
+                  <p key={id}>Con {porId.get(id)!.juego} no comparte nada.</p>
+                ))}
+              <p>
+                El porcentaje es la parte de cada atributo compartido en el puntaje; lo que pocos juegos tienen pesa
+                más.
+              </p>
+            </div>
+          )}
+        </section>
+
+        <Medicion />
+      </main>
+    </>
   )
 }
