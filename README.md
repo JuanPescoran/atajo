@@ -57,7 +57,7 @@ Doom y Doom II tienen los mismos atributos:
 
 | Atributo | Juegos que lo tienen | Peso | Peso al cuadrado | Aporte |
 |---|---|---|---|---|
-| saga Doom | 2 | 4.723 | 22.31 | 39.0 % |
+| saga Doom | 2 | 4.723 | 22.31 | 38.9 % |
 | estudio id Software | 2 | 4.723 | 22.31 | 39.0 % |
 | género Disparos en primera persona | 14 | 2.829 | 8.00 | 14.0 % |
 | década de 1990 | 56 | 1.606 | 2.58 | 4.5 % |
