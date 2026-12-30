@@ -15,6 +15,7 @@
     "ver": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/sora": "^6.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
