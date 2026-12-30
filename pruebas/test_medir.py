@@ -103,3 +103,8 @@ def test_pagerank_conserva_la_masa_y_dice_si_no_converge():
                                               ((-0.02, -0.01), (0.001, 0.02), False)])
 def test_una_variante_se_adopta_solo_si_el_intervalo_no_cruza_cero(con, sin, esperado):
     assert mejora({n: {"ndcg": {"bajo": b, "alto": a}} for n, (b, a) in (("con", con), ("sin", sin))}) is esperado
+
+
+def test_un_empate_salvo_por_redondeo_no_es_victoria():
+    por_semilla = [{"a": {"recall": 0.1 + 0.2, "ndcg": 0.0}, "b": {"recall": 0.3, "ndcg": 0.0}}]
+    assert victorias(por_semilla)["a"]["b"] == victorias(por_semilla)["b"]["a"] == {"recall": 0, "ndcg": 0}

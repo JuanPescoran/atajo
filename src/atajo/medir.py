@@ -141,20 +141,20 @@ def casos_de(grafo, semilla, usuarios, por_usuario, ocultos, exponente, sin=()):
 
 def resumir(valores):
     """Media entre semillas y el intervalo que va de la peor a la mejor."""
-    return {"media": round(sum(valores) / len(valores), 4), "bajo": round(min(valores), 4),
+    return {"media": round(math.fsum(valores) / len(valores), 4), "bajo": round(min(valores), 4),
             "alto": round(max(valores), 4)}
 
 
 def victorias(por_semilla):
-    """En cuántas semillas cada método queda estrictamente por encima de cada otro."""
+    """En cuántas semillas cada método queda por encima de cada otro; un empate no cuenta."""
     metodos = list(por_semilla[0])
-    return {a: {b: {x: sum(s[a][x] > s[b][x] for s in por_semilla) for x in METRICAS} for b in metodos if b != a}
+    return {a: {b: {x: sum(s[a][x] - s[b][x] > 1e-9 for s in por_semilla) for x in METRICAS} for b in metodos if b != a}
             for a in metodos}
 
 
 def _promedios(casos, sugerir, k):
     filas = [evaluar(sugerir(dados, k), escondidos, k) for dados, escondidos in casos]
-    return {x: sum(f[x] for f in filas) / len(filas) for x in METRICAS}
+    return {x: math.fsum(f[x] for f in filas) / len(filas) for x in METRICAS}
 
 
 def _sin_contexto(grafo):
@@ -187,7 +187,7 @@ def probar_variantes(grafo, semillas, usuarios, por_usuario=8, ocultos=3, k=10):
                 diferencias[nombre].append({x: propios[x] - referencia[x] for x in METRICAS})
         for nombre, filas in diferencias.items():
             salida[nombre][escenario] = {
-                x: {**resumir([f[x] for f in filas]), "victorias": sum(f[x] > 0 for f in filas)} for x in METRICAS}
+                x: {**resumir([f[x] for f in filas]), "victorias": sum(f[x] > 1e-9 for f in filas)} for x in METRICAS}
     return [{"nombre": nombre, "mejora": mejora(datos), "escenarios": datos} for nombre, datos in salida.items()]
 
 
