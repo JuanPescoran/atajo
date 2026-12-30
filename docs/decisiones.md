@@ -18,3 +18,10 @@
 | La lista termina antes que repetir saga seguida | La regla se cumple siempre | Romper la regla para llegar al número |
 | No se adoptó quitar plataforma y década ni elevar el peso al cuadrado | En validación ninguna mejoró y ambas bajaron sin sesgo | Ajustar sobre los usuarios de prueba |
 | Se miden dos escenarios, con y sin sesgo a lo popular | Muestra cuánto depende el resultado de la popularidad sembrada | Publicar uno solo |
+| La pantalla dibuja el camino con SVG sobre los nodos reales y el cielo con canvas | Los juegos siguen siendo botones y campos con teclado y lector | Una biblioteca de grafos; dibujar todo en canvas |
+| En celular, un camino por vez de arriba abajo | El grafo no se achica y cabe en 360×640 | Reducir el grafo de computadora |
+| La página pide al menos tres juegos y muestra cinco sugeridos | Es para lo que se pensó y cabe en una pantalla | Sugerir con uno solo |
+| Arranca con un ejemplo que se puede vaciar | La primera pantalla enseña el camino sin escribir | Arrancar en blanco |
+| Letra Sora con `@fontsource-variable/sora` (OFL 1.1) | Va dentro del repositorio, sin internet | Cargarla desde un CDN; la letra del sistema |
+| CSP solo en la versión compilada | El servidor de desarrollo de Vite inyecta código en línea | Permitir `unsafe-inline` |
+| El recorrido con Playwright queda fuera de CI | Necesita instalar un navegador | Instalarlo en cada ejecución |

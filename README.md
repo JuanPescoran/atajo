@@ -1,10 +1,12 @@
-# Atajo
+# <img src="web/public/favicon.svg" width="28" alt=""> Atajo
 
 Escribes de 3 a 5 juegos que te gustaron y Atajo sugiere otros, mostrando qué comparte cada uno con los tuyos; es para quien quiere descubrir algo sin crear una cuenta ni tener historial.
 
 **Antes de usarlo:** en la medición con usuarios sintéticos que tienden a jugar lo popular, recomendar simplemente lo más popular le gana a Atajo por mucho. Los números están abajo.
 
 Nació de un proyecto universitario en grupo. Esta versión está escrita desde cero.
+
+![La página con tres juegos elegidos y el camino de luz hasta el sugerido](docs/captura.png)
 
 ## Cómo probarlo
 
@@ -15,12 +17,23 @@ python -m pip install -e .
 atajo recomendar "Doom" "Tetris" "The Legend of Zelda"
 ```
 
-La página (Node 22.12 o superior, o 24 en adelante):
+La página, que calcula en tu navegador (Node 22.12 o superior, o 24 en adelante):
 
 ```
 cd web
 npm ci
 npm run dev
+```
+
+Eliges de 3 a 5 juegos y cada uno toma un color. La luz va de tus juegos a los atributos compartidos y de ahí a los sugeridos; al tocar uno queda solo su camino, con el aporte de cada atributo en %. En el celular se ve un camino por vez.
+
+El recorrido de la página compilada necesita Playwright con Chromium, así que no corre en CI. Dentro de `web/`:
+
+```
+npm run compilar
+python -m pip install playwright
+python -m playwright install chromium
+python pruebas/recorrido.py
 ```
 
 Para las pruebas, desde la raíz:
@@ -116,8 +129,10 @@ Las dos variantes del coseno se probaron con otros 500 usuarios (semilla 2027). 
 - Algunas sagas se deducen del título (campo `origen_saga`). La regla puede unir de más o de menos.
 - `atajo traer` **nunca se probó contra Wikidata**: solo contra una respuesta escrita a mano con el formato documentado. Las propiedades de la consulta tampoco se verificaron en línea.
 - Los nombres de los juegos están como en la fuente, en inglés. La búsqueda tolera un solo error de tecla y no conoce apodos ni siglas.
-- La página es provisional: solo texto.
+- La página muestra cinco sugeridos como máximo y pide al menos tres juegos; la orden de terminal acepta otros números.
+- La página compilada no abre con doble clic: necesita un servidor, como GitHub Pages o `npm run ver`.
+- La página se probó en un celular simulado, no en uno real ni con un lector de pantalla.
 
 ## Licencia
 
-[MIT](LICENSE) para el código. Los datos derivados de Wikipedia se comparten con su licencia, CC BY-SA 4.0; los de Wikidata son CC0.
+[MIT](LICENSE) para el código. La letra es [Sora](https://github.com/sora-xor/sora-font), bajo SIL Open Font License 1.1, incluida con el paquete `@fontsource-variable/sora`. Los datos derivados de Wikipedia se comparten con su licencia, CC BY-SA 4.0; los de Wikidata son CC0.
