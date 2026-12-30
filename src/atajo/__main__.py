@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -10,7 +11,11 @@ from atajo.texto import buscar
 from atajo.traer import traer
 
 MEDICION = catalogo.RUTA.parent / "medicion.json"
-NOMBRES_ESCENARIOS = {"con_sesgo": "Con sesgo a lo popular", "sin_sesgo": "Sin sesgo a lo popular"}
+NOMBRES_ESCENARIOS = {
+    "con_sesgo": "Con sesgo a lo popular", "sin_sesgo": "Sin sesgo a lo popular",
+    "con_sesgo_sin_contexto": "Con sesgo, gustos sin plataforma ni década",
+    "sin_sesgo_sin_contexto": "Sin sesgo, gustos sin plataforma ni década",
+}
 
 
 def elegir(juegos, nombre, preguntar=None):
@@ -47,15 +52,22 @@ def _recomendar(args):
         print(f"\n{n}. {sugerido['juego']}")
         for fila in sugerido["camino"][:3]:
             print(f"   {razon(fila, nombres)}")
-        resto = len(sugerido["camino"]) - 3
-        if resto > 0:
-            print(f"   y {resto} razones más: {sum(f['aporte'] for f in sugerido['camino'][3:]):.1f} %".replace(".", ","))
+        resto = sugerido["camino"][3:]
+        if resto:
+            cuantas = "1 razón más" if len(resto) == 1 else f"{len(resto)} razones más"
+            suma = f"{sum(f['porcentaje'] for f in resto):.1f}"
+            print(f"   y {cuantas}: {suma} %")
     if falta := aviso(grafo, elegidos, lista, args.cuantos):
         print(f"\n{falta}")
 
 
+def _signo(x):
+    return f"{x:+.3f}"
+
+
 def tabla(medicion):
     """La medición en tablas de texto con formato Markdown."""
+    total = len(medicion["parametros"]["semillas"])
     lineas = []
     for escenario in ESCENARIOS:
         datos = medicion["escenarios"][escenario]["metodos"]
@@ -65,11 +77,18 @@ def tabla(medicion):
                       for d in (datos[metodo]["recall"], datos[metodo]["ndcg"])]
             lineas.append(f"| {metodo} | {celdas[0]} | {celdas[1]} |")
         lineas.append("")
-    lineas += ["**Variantes en validación (diferencia de NDCG@10 contra el producto)**", "",
+    otros = [m for m in METODOS if m != "atajo"]
+    lineas += [f"**En cuántas de las {total} semillas gana atajo (Recall@10 y NDCG@10)**", "",
+               "| Escenario | " + " | ".join(f"a {m}" for m in otros) + " |", "|---" * (len(otros) + 1) + "|"]
+    for escenario in ESCENARIOS:
+        gana = medicion["escenarios"][escenario]["victorias"]["atajo"]
+        celdas = " | ".join(f"{gana[m]['recall']} y {gana[m]['ndcg']}" for m in otros)
+        lineas.append(f"| {NOMBRES_ESCENARIOS[escenario]} | {celdas} |")
+    lineas += ["", "**Variantes en validación (diferencia de NDCG@10 contra el producto)**", "",
                "| Variante | Con sesgo | Sin sesgo | ¿Se adoptó? |", "|---|---|---|---|"]
     for variante in medicion["variantes"]:
-        celdas = [f"{d['media']:+.3f} ({d['bajo']:+.3f} a {d['alto']:+.3f})"
-                  for d in (variante["escenarios"][e]["ndcg"] for e in ESCENARIOS)]
+        celdas = [f"{_signo(d['media'])} ({_signo(d['bajo'])} a {_signo(d['alto'])}), gana en {d['victorias']}"
+                  for d in (variante["escenarios"][e]["ndcg"] for e in ("con_sesgo", "sin_sesgo"))]
         adoptada = "sí" if variante["mejora"] else "no"
         lineas.append(f"| {variante['nombre']} | {celdas[0]} | {celdas[1]} | {adoptada} |")
     lineas.append("")
@@ -137,6 +156,8 @@ def principal(argv=None):
     except ErrorAtajo as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
     except OSError as error:
         print(f"Error: no pude leer o escribir {error.filename}: {error.strerror}.", file=sys.stderr)
         return 1

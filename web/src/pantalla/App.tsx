@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import datos from '../../../datos/catalogo.json'
 import { construirGrafo, type Sugerencia } from '../nucleo/motor'
-import type { Juego } from '../nucleo/texto'
-import { calcular, estaciones, MAXIMO, MINIMO, NOMBRE_TIPO, porciento, type Estacion } from './camino'
+import { sinAnio, type Juego } from '../nucleo/texto'
+import { calcular, columna, estaciones, MAXIMO, MINIMO, NOMBRE_TIPO, porciento } from './camino'
 import { Entrada } from './Entrada'
 import { Cielo, Luz, type Arco } from './Lienzo'
 import { Medicion } from './Medicion'
@@ -36,16 +36,23 @@ function useAncho(consulta: string) {
   return cumple
 }
 
-function arcosDe(sugerencias: Sugerencia[], visibles: Estacion[], colores: Map<string, number>, solo: boolean) {
+function arcosDe(
+  lista: Sugerencia[],
+  elegido: Sugerencia,
+  visibles: Set<string>,
+  colores: Map<string, number>,
+) {
   const arcos = new Map<string, Arco>()
-  for (const sugerencia of sugerencias) {
+  for (const sugerencia of [elegido, ...lista.filter((s) => s !== elegido)]) {
+    const tenue = sugerencia !== elegido
     for (const estacion of estaciones(sugerencia.camino)) {
-      if (!visibles.some((v) => v.clave === estacion.clave)) continue
-      for (const { id, aporte } of estacion.con) {
+      if (!visibles.has(estacion.clave)) continue
+      for (const { id, porcentaje } of estacion.con) {
         const color = colores.get(id)!
-        const grosor = solo ? 1.2 + Math.min(aporte / 9, 3) : 1.2
-        const comun = { color, grosor, carril: color }
-        arcos.set(`${id}>${estacion.clave}`, { ...comun, de: `j:${id}`, a: `e:${estacion.clave}`, paso: 1 })
+        const grosor = tenue ? 1 : 1.2 + Math.min(porcentaje / 9, 3)
+        const comun = { color, grosor, carril: color, tenue }
+        const entrada = `${id}>${estacion.clave}`
+        if (!arcos.has(entrada)) arcos.set(entrada, { ...comun, de: `j:${id}`, a: `e:${estacion.clave}`, paso: 1 })
         arcos.set(`${estacion.clave}>${sugerencia.id}>${color}`, {
           ...comun,
           de: `e:${estacion.clave}`,
@@ -55,7 +62,7 @@ function arcosDe(sugerencias: Sugerencia[], visibles: Estacion[], colores: Map<s
       }
     }
   }
-  return [...arcos.values()]
+  return [...arcos.values()].sort((a, b) => Number(b.tenue) - Number(a.tenue))
 }
 
 export function App() {
@@ -77,15 +84,17 @@ export function App() {
   const ids = [...colores.keys()]
   const { lista, falta, error } = calcular(grafo, ids)
   const posicion = Math.max(0, lista.findIndex((s) => s.id === tocado))
-  const elegido = lista.find((s) => s.id === tocado) ?? (columnas ? undefined : lista[0])
+  const elegido = lista[posicion]
 
-  const todas = elegido
-    ? estaciones(elegido.camino)
-    : estaciones(lista.flatMap((s) => s.camino)).map((e) => ({ ...e, total: e.total / lista.length }))
   const tope = columnas ? 8 : 4
-  const visibles = abierto && elegido ? todas : todas.slice(0, todas.length > tope + 1 ? tope : tope + 1)
-  const resto = todas.slice(visibles.length)
-  const arcos = arcosDe(elegido ? [elegido] : lista, visibles, colores, Boolean(elegido))
+  const partes = elegido && columna(lista, elegido, tope)
+  const todas = elegido ? estaciones(elegido.camino) : []
+  const visibles = abierto ? todas : (partes?.visibles ?? [])
+  const resto = abierto ? [] : (partes?.resto ?? [])
+  const tenues = columnas && !abierto ? (partes?.tenues ?? []) : []
+  const arcos = elegido
+    ? arcosDe(columnas ? lista : [elegido], elegido, new Set([...visibles, ...tenues].map((e) => e.clave)), colores)
+    : []
 
   const cambiar = (llave: number, nueva: Partial<Ranura>) => {
     setRanuras(ranuras.map((r) => (r.llave === llave ? { ...r, ...nueva } : r)))
@@ -117,7 +126,7 @@ export function App() {
         <section className="juego" aria-labelledby="titulo">
           <Cielo grafo={grafo} elegidos={ids.map((id) => ({ id, color: colores.get(id)! }))} />
           <h1 id="titulo">De tus juegos a uno nuevo</h1>
-          <div className="escena" ref={escena} data-forma={columnas ? 'columnas' : 'tramos'} data-solo={elegido ? 'si' : 'no'}>
+          <div className="escena" ref={escena} data-forma={columnas ? 'columnas' : 'tramos'}>
             <Luz escena={escena} arcos={arcos} />
 
             <div className="tuyos" role="group" aria-label="Juegos que te gustaron">
@@ -161,7 +170,7 @@ export function App() {
               </p>
             )}
 
-            {lista.length > 0 && (
+            {elegido && (
               <>
                 <div className="comparten">
                   <h2>Lo que comparten</h2>
@@ -171,29 +180,31 @@ export function App() {
                         <span>
                           <small>{NOMBRE_TIPO[e.tipo]}</small> {e.tipo === 'decada' ? `de ${e.valor}` : e.valor}
                         </span>
-                        {elegido && (
-                          <b>
-                            {porciento(e.total)}
-                            <i aria-hidden="true">
-                              {e.con.map((c) => (
-                                <i key={c.id} className={`punto luz${colores.get(c.id)}`} />
-                              ))}
-                            </i>
-                            <span className="oculto">
-                              , con {e.con.map((c) => porId.get(c.id)!.juego).join(' y ')}
-                            </span>
-                          </b>
-                        )}
+                        <b>
+                          {porciento(e.total)}
+                          <i aria-hidden="true">
+                            {e.con.map((c) => (
+                              <i key={c.id} className={`punto luz${colores.get(c.id)}`} />
+                            ))}
+                          </i>
+                          <span className="oculto">, con {e.con.map((c) => porId.get(c.id)!.juego).join(' y ')}</span>
+                        </b>
+                      </li>
+                    ))}
+                    {tenues.map((e) => (
+                      <li key={e.clave} data-nodo={`e:${e.clave}`} className="estacion tenue">
+                        <span>
+                          <small>{NOMBRE_TIPO[e.tipo]}</small> {e.tipo === 'decada' ? `de ${e.valor}` : e.valor}
+                          <span className="oculto">, de otros sugeridos</span>
+                        </span>
                       </li>
                     ))}
                   </ul>
-                  {(resto.length > 0 || (abierto && elegido && todas.length > tope + 1)) && (
-                    <button type="button" className="mas" onClick={() => setAbierto(!abierto)} disabled={!elegido}>
-                      {!elegido
-                        ? `y ${resto.length} atributos más`
-                        : resto.length
-                          ? `Ver ${resto.length} atributos más (${porciento(resto.reduce((t, e) => t + e.total, 0))})`
-                          : 'Ver menos'}
+                  {todas.length > tope + 1 && (
+                    <button type="button" className="mas" onClick={() => setAbierto(!abierto)}>
+                      {resto.length
+                        ? `Ver ${resto.length} atributos más (${porciento(resto.reduce((t, e) => t + e.total, 0))})`
+                        : 'Ver menos'}
                     </button>
                   )}
                 </div>
@@ -212,21 +223,21 @@ export function App() {
                             data-nodo={`d:${s.id}`}
                             aria-pressed={columnas ? s === elegido : undefined}
                             onClick={() => {
-                              setTocado(columnas && s.id === tocado ? null : s.id)
+                              setTocado(s.id)
                               setAbierto(false)
                             }}
                           >
                             <span className="orden">{i + 1}</span>
                             <strong>{s.juego}</strong>
                             <small>
-                              {[juego.anio, juego.genero].filter(Boolean).join(', ')}
+                              {[sinAnio(juego.juego) === juego.juego && juego.anio, juego.genero].filter(Boolean).join(', ')}
                             </small>
                             <span className="mezcla" aria-hidden="true">
                               {ids.map((id) => (
                                 <span
                                   key={id}
                                   className={`luz${colores.get(id)}`}
-                                  style={{ flexGrow: s.camino.reduce((t, p) => (p.con === id ? t + p.aporte : t), 0) }}
+                                  style={{ flexGrow: s.camino.reduce((t, p) => (p.con === id ? t + p.porcentaje : t), 0) }}
                                 />
                               ))}
                             </span>
@@ -236,9 +247,7 @@ export function App() {
                     })}
                   </ol>
                   {columnas ? (
-                    <button type="button" className="todos" disabled={!elegido} onClick={() => setTocado(null)}>
-                      {elegido ? 'Ver todos los caminos' : 'Toca un juego para ver solo su camino'}
-                    </button>
+                    <p className="pista">Toca otro para encender su camino.</p>
                   ) : (
                     <div className="paso">
                       <button type="button" onClick={() => mover(-1)} aria-label="Sugerido anterior">
@@ -268,9 +277,9 @@ export function App() {
                   if (!suyos.length) return null
                   return (
                     <li key={id} className={`luz${colores.get(id)}`}>
-                      <b>{porciento(suyos.reduce((t, p) => t + p.aporte, 0))}</b> desde {porId.get(id)!.juego}
+                      <b>{porciento(suyos.reduce((t, p) => t + p.porcentaje, 0))}</b> desde {porId.get(id)!.juego}
                       <span>
-                        {suyos.map((p) => `${NOMBRE_TIPO[p.tipo]} ${p.tipo === 'decada' ? 'de ' : ''}${p.valor} ${porciento(p.aporte)}`).join(' · ')}
+                        {suyos.map((p) => `${NOMBRE_TIPO[p.tipo]} ${p.tipo === 'decada' ? 'de ' : ''}${p.valor} ${porciento(p.porcentaje)}`).join(' · ')}
                       </span>
                     </li>
                   )

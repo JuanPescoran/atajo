@@ -1,11 +1,14 @@
 import medicion from '../../../datos/medicion.json'
 import catalogo from '../../../datos/catalogo.json'
+import { frase } from './camino'
 
 const METODOS = ['atajo', 'popularidad', 'pagerank', 'azar'] as const
 const NOMBRES = { atajo: 'Atajo', popularidad: 'Lo popular', pagerank: 'PageRank', azar: 'Al azar' }
 const ESCENARIOS = [
-  ['con_sesgo', 'Gente de gustos populares', 'Aquí Atajo pierde contra recomendar lo popular.'],
-  ['sin_sesgo', 'Gente sin ese sesgo', 'Aquí Atajo le gana a lo popular.'],
+  ['con_sesgo', 'Gente de gustos populares'],
+  ['sin_sesgo', 'Gente sin ese sesgo'],
+  ['con_sesgo_sin_contexto', 'Gustos populares, sin plataforma ni década'],
+  ['sin_sesgo_sin_contexto', 'Sin ese sesgo, sin plataforma ni década'],
 ] as const
 
 const cifra = (c: { media: number; bajo: number; alto: number }) => (
@@ -22,14 +25,21 @@ export function Medicion() {
   return (
     <section id="medicion" className="medicion" aria-labelledby="pregunta">
       <h2 id="pregunta">¿Le gana a recomendar lo popular?</h2>
-      <p className="respuesta">Depende de a quién: con gustos populares pierde por mucho; sin ellos, gana.</p>
+      <ul className="respuesta">
+        {ESCENARIOS.map(([clave, titulo]) => (
+          <li key={clave}>
+            <b>{titulo}:</b> contra lo popular, Atajo{' '}
+            {frase(medicion.escenarios[clave].victorias.atajo.popularidad, p.semillas.length)}.
+          </li>
+        ))}
+      </ul>
       <div className="tablas">
-        {ESCENARIOS.map(([clave, titulo, lectura]) => {
+        {ESCENARIOS.map(([clave, titulo]) => {
           const metodos = medicion.escenarios[clave].metodos
           return (
             <table key={clave}>
               <caption>
-                <strong>{titulo}</strong> {lectura}
+                <strong>{titulo}</strong>
               </caption>
               <thead>
                 <tr>
@@ -57,18 +67,20 @@ export function Medicion() {
         })}
       </div>
       <p>
-        Son {p.usuarios} usuarios inventados por un programa (semilla {p.semilla}), cada uno con {p.por_usuario} juegos:
-        se esconden {p.ocultos} y se mira si vuelven entre los {p.k} primeros. Entre paréntesis, el intervalo del 95 %.
+        Se repite con {p.semillas.length} semillas ({p.semillas[0]} a {p.semillas.at(-1)}). En cada una, un programa
+        inventa {p.usuarios} usuarios con {p.por_usuario} juegos, esconde {p.ocultos} y mira si vuelven entre los {p.k}{' '}
+        primeros. Cada cifra es la media y, entre paréntesis, la peor y la mejor semilla. Las frases de arriba cuentan en
+        cuántas semillas gana con Recall@10 y NDCG@10.
       </p>
       <ul className="limites">
         <li>Mide si recupera lo sembrado, no si a una persona le va a gustar.</li>
-        <li>Se pasó de PageRank a este método mirando estos mismos usuarios: esa ventaja puede estar inflada.</li>
+        <li>Se pasó de PageRank a este método mirando los usuarios de la semilla {p.semillas[0]}.</li>
         <li>Atajo no usa ninguna señal de popularidad.</li>
         <li>
           El catálogo tiene {catalogo.juegos.length} juegos sacados de Wikipedia en inglés (CC BY-SA 4.0:{' '}
           <a href="https://en.wikipedia.org/wiki/List_of_video_games_considered_the_best">los considerados mejores</a> y{' '}
-          <a href="https://en.wikipedia.org/wiki/List_of_best-selling_video_games">los más vendidos</a>). Sus filas no se
-          cotejaron a mano.
+          <a href="https://en.wikipedia.org/wiki/List_of_best-selling_video_games">los más vendidos</a>). Un revisor cotejó 30 filas al azar y
+          las 30 coincidían en los datos tomados de las páginas; el resto no se cotejó.
         </li>
       </ul>
     </section>

@@ -31,9 +31,9 @@ describe('propiedades', () => {
 
   it.each([
     [() => recomendar(grafo, []), 'al menos'],
-    [() => recomendar(grafo, ['no']), "'no'"],
+    [() => recomendar(grafo, ['no']), '«no»'],
     [() => recomendar(grafo, ['doom', 'doom']), 'repetido'],
-    [() => recomendar(grafo, ['doom'], { cuantos: 0 }), 'cuantos'],
+    [() => recomendar(grafo, ['doom'], { cuantos: 0 }), 'cantidad de sugerencias'],
     [() => buscar(juegos, '  '), 'nombre'],
   ])('dice qué está mal (%#)', (hacer, mensaje) => expect(hacer).toThrow(mensaje))
 
@@ -44,7 +44,54 @@ describe('propiedades', () => {
   })
 
   it('escribe la razón en español', () => {
-    const paso = { tipo: 'saga' as const, valor: 'Doom', aporte: 46.54, con: 'doom' }
-    expect(razon(paso, new Map([['doom', 'Doom']]))).toBe('saga Doom: 46,5 % (lo compartes con Doom)')
+    const paso = { tipo: 'saga' as const, valor: 'Doom', aporte: 46.54, porcentaje: 46.5, con: 'doom' }
+    expect(razon(paso, new Map([['doom', 'Doom']]))).toBe('saga Doom: 46.5 % (lo compartes con Doom)')
+  })
+})
+
+describe('homónimos', () => {
+  const lista = ['God of War (2005)', 'God of War (2018)', 'God of War II'].map((juego) => ({ ...solo, juego }))
+
+  it.each([
+    ['god of war', ['God of War (2005)', 'God of War (2018)']],
+    ['God of War (2005)', ['God of War (2005)']],
+    ['god of war 2018', ['God of War (2018)']],
+    ['god of wat', ['God of War (2005)', 'God of War (2018)']],
+    ['dom', []],
+  ])('busca «%s»', (consulta, esperado) => {
+    expect(buscar(lista, consulta).map((j) => j.juego)).toEqual(esperado)
+  })
+})
+
+describe('porcentajes', () => {
+  const estudio = Array.from({ length: 16 }, (_, n) => `e${String(n).padStart(2, '0')}`)
+  const vacio = { ...solo, anio: null, genero: '', saga: '' }
+  const iguales = construirGrafo([
+    { ...vacio, id: 'a', juego: 'a', estudio },
+    { ...vacio, id: 'b', juego: 'b', estudio },
+  ])
+
+  it('redondea como Python y suma 100', () => {
+    const camino = recomendar(iguales, ['a'])[0]!.camino
+    expect(camino.map((p) => p.porcentaje)).toEqual([...Array(8).fill(6.3), ...Array(8).fill(6.2)])
+    expect(razon(camino[0]!, new Map([['a', 'A']]))).toBe('estudio o editor e00: 6.3 % (lo compartes con A)')
+    for (const s of recomendar(grafo, ['doom', 'tetris', 'the-legend-of-zelda'], { cuantos: 100 })) {
+      expect(s.camino.reduce((t, p) => t + Math.round(p.porcentaje * 10), 0)).toBe(1000)
+    }
+  })
+})
+
+describe('empates', () => {
+  const fila = (id: string) => ({ ...solo, id, juego: id, anio: null, saga: '', genero: 'g' })
+
+  it('los decide el id y no el orden de las filas', () => {
+    const lista = recomendar(construirGrafo([fila('c'), fila('b'), fila('a')]), ['c'])
+    expect(lista.map((s) => s.id)).toEqual(['a', 'b'])
+  })
+
+  it('ordena las razones como Python, por punto de código', () => {
+    const estudio = ['\u{1F600}', 'Ａ']
+    const grafo = construirGrafo(['a', 'b'].map((id) => ({ ...fila(id), genero: '', estudio })))
+    expect(recomendar(grafo, ['a'])[0]!.camino.map((p) => p.valor)).toEqual(['Ａ', '\u{1F600}'])
   })
 })

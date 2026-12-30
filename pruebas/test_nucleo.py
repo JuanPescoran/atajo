@@ -17,8 +17,8 @@ def juego(id, saga="", genero="", anio=None):
 
 
 @pytest.mark.parametrize("cambio,dato", [
-    ({"cuantos": 0}, "cuantos"), ({"cuantos": 2.5}, "cuantos"), ({"elegidos": []}, "al menos"),
-    ({"elegidos": ["no"]}, "'no'"), ({"elegidos": ["doom", "doom"]}, "repetido"), ({"elegidos": "doom"}, "al menos"),
+    ({"cuantos": 0}, "cantidad de sugerencias"), ({"cuantos": 2.5}, "cantidad de sugerencias"), ({"elegidos": []}, "al menos"),
+    ({"elegidos": ["no"]}, "«no»"), ({"elegidos": ["doom", "doom"]}, "repetido"), ({"elegidos": "doom"}, "al menos"),
 ])
 def test_entradas_malas(cambio, dato):
     with pytest.raises(ErrorAtajo, match=dato):
@@ -79,3 +79,21 @@ def test_un_atributo_comun_pesa_menos_que_uno_raro():
                              juego("c", genero="g"), juego("d", genero="g")])
     pesos = {grafo["claves"][a - 4][0]: w for a, w in grafo["vecinos"][0]}
     assert pesos["saga"] > pesos["genero"]
+
+
+def grafo_de_dieciseis_iguales():
+    estudios = [f"e{n:02}" for n in range(16)]
+    return construir_grafo([{**juego(i), "estudio": estudios} for i in ("a", "b")] + [juego("c", genero="g")])
+
+
+def test_los_porcentajes_mostrados_suman_cien():
+    camino = recomendar(grafo_de_dieciseis_iguales(), ["a"])[0]["camino"]
+    assert [f["porcentaje"] for f in camino] == [6.3] * 8 + [6.2] * 8
+    assert razon(camino[0], {"a": "A"}) == "estudio o editor e00: 6.3 % (lo compartes con A)"
+    for sugerido in recomendar(GRAFO, GUSTOS, cuantos=100):
+        assert sum(round(f["porcentaje"] * 10) for f in sugerido["camino"]) == 1000
+
+
+def test_el_empate_lo_decide_el_id_y_no_el_orden_de_las_filas():
+    grafo = construir_grafo([juego("c", genero="g"), juego("b", genero="g"), juego("a", genero="g")])
+    assert [r["id"] for r in recomendar(grafo, ["c"])] == ["a", "b"]

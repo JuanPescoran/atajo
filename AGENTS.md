@@ -20,7 +20,7 @@ Autonomía: 1
 - El núcleo no usa red, reloj ni azar propios.
 - Si cambias el núcleo, cambia los dos motores y corre `atajo casos` y `atajo medir`; copia las tablas al README.
 - El catálogo no se edita a mano: cambia `datos/crudo/` y corre `atajo armar`.
-- Las frases sobre quién gana en `Medicion.tsx` se revisan si cambia `datos/medicion.json`.
+- `Medicion.tsx` arma sus frases con `victorias` de `datos/medicion.json`.
 - La versión compilada lleva Content-Security-Policy: nada en línea ni de internet.
 - Ninguna cifra sin prueba o fuente.
 - Sin comentarios en el código, salvo documentación de funciones públicas.

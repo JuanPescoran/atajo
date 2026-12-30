@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from atajo import ErrorAtajo
-from atajo.texto import normalizar
+from atajo.texto import normalizar, sin_anio
 
 RUTA = Path(__file__).resolve().parents[2] / "datos" / "catalogo.json"
 LISTAS = ("estudio", "editor", "plataforma", "fuente")
@@ -37,6 +37,12 @@ def validar(juegos):
             raise ErrorAtajo(f"{donde}: está repetido; deja una sola fila con ese nombre e id.")
         ids.add(juego["id"])
         nombres.add(nombre)
+    bases = {}
+    for juego in juegos:
+        bases.setdefault(normalizar(sin_anio(juego["juego"])), []).append(juego["juego"])
+    for titulos in bases.values():
+        if len(titulos) > 1 and any(sin_anio(t) == t for t in titulos):
+            raise ErrorAtajo(f"Hay homónimos ({', '.join(titulos)}): pon el año entre paréntesis en cada uno.")
     return juegos
 
 
@@ -46,6 +52,6 @@ def leer(ruta=RUTA):
         datos = json.loads(Path(ruta).read_text(encoding="utf-8-sig"))
     except OSError as error:
         raise ErrorAtajo(f"No pude abrir el catálogo {ruta}: {error.strerror}. Revisa la ruta.") from error
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise ErrorAtajo(f"El catálogo {ruta} no es un JSON en UTF-8 válido: {error}.") from error
     return validar(datos.get("juegos") if isinstance(datos, dict) else None)

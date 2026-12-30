@@ -49,7 +49,7 @@
     },
     "plataformas": {
      "type": "literal",
-     "value": "PC|Consola D"
+     "value": "computadora personal|Wii"
     }
    },
    {

@@ -34,3 +34,19 @@ def test_busca(consulta, esperado):
 def test_consulta_vacia(mala):
     with pytest.raises(ErrorAtajo, match="nombre de un juego"):
         buscar(JUEGOS, mala)
+
+
+HOMONIMOS = [{"juego": n} for n in ["God of War (2005)", "God of War (2018)", "God of War II"]]
+
+
+@pytest.mark.parametrize("consulta,esperado", [
+    ("god of war", ["God of War (2005)", "God of War (2018)"]), ("God of War (2005)", ["God of War (2005)"]),
+    ("god of war 2018", ["God of War (2018)"]), ("god of wat", ["God of War (2005)", "God of War (2018)"]),
+    ("god of war 2", ["God of War II"]),
+])
+def test_busca_homonimos(consulta, esperado):
+    assert [j["juego"] for j in buscar(HOMONIMOS, consulta)] == esperado
+
+
+def test_un_texto_de_tres_letras_no_tolera_errores():
+    assert nombres("dom") == []

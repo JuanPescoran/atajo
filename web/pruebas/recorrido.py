@@ -52,8 +52,12 @@ def recorrer(navegador, url, ancho, alto, quieto):
         pagina.get_by_role("button", name="Sugerido siguiente").press("Enter")
         assert destino.first.inner_text() != primero
     else:
+        expect(destino.first).to_have_attribute("aria-pressed", "true")
+        expect(pagina.locator("svg.luz g:not(.tenue)").first).to_be_attached()
+        expect(pagina.locator("svg.luz g.tenue").first).to_be_attached()
         destino.nth(1).press("Enter")
         expect(destino.nth(1)).to_have_attribute("aria-pressed", "true")
+        expect(destino.first).to_have_attribute("aria-pressed", "false")
     expect(pagina.locator(".razones h2")).to_be_visible()
 
     juegos.nth(1).fill("Doom")
@@ -69,8 +73,11 @@ def recorrer(navegador, url, ancho, alto, quieto):
     pagina.get_by_role("button", name="Quitar el juego 5").click()
     expect(juegos).to_have_count(4)
 
-    expect(pagina.locator("#medicion table")).to_have_count(2)
-    expect(pagina.locator("#medicion")).to_contain_text("0.405")
+    expect(pagina.locator("#medicion table")).to_have_count(4)
+    expect(pagina.locator(".respuesta li")).to_have_count(4)
+    expect(pagina.locator(".respuesta")).to_contain_text("pierde en 20 de 20")
+    expect(pagina.locator(".respuesta")).to_contain_text("gana en 20 de 20")
+    expect(pagina.locator("#medicion")).to_contain_text("0.396")
     assert pagina.evaluate("document.documentElement.scrollWidth") <= ancho, "desborda a lo ancho"
     if quieto:
         assert pagina.evaluate("document.getAnimations().length") == 0, "se mueve con movimiento reducido"

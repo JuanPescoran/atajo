@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
-import { ErrorAtajo, type Juego } from '../nucleo/texto'
-import { opciones } from './camino'
+import { ErrorAtajo, sinAnio, type Juego } from '../nucleo/texto'
+import { notaDeCasilla, opciones } from './camino'
 
 interface Props {
   numero: number
@@ -23,10 +23,11 @@ export function Entrada(p: Props) {
   if (!p.elegido && p.texto.trim()) {
     try {
       lista = opciones(p.juegos, p.texto)
+      problema = notaDeCasilla(p.juegos, p.texto, abierta)
     } catch (error) {
       if (!(error instanceof ErrorAtajo)) throw error
+      problema = error.message
     }
-    if (!lista.length) problema = `No está entre los ${p.juegos.length} del catálogo. Prueba su nombre en inglés.`
   }
   const ver = abierta && lista.length > 0
   const elegir = (juego: Juego) => {
@@ -83,7 +84,7 @@ export function Entrada(p: Props) {
             onPointerDown={(e) => e.preventDefault()}
             onClick={() => elegir(juego)}
           >
-            {juego.juego} <small>{juego.anio}</small>
+            {juego.juego} {sinAnio(juego.juego) === juego.juego && <small>{juego.anio}</small>}
           </li>
         ))}
       </ul>

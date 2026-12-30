@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { Grafo } from '../nucleo/motor'
+import { enCalma } from './camino'
 
 export interface Arco {
   de: string
@@ -8,6 +9,7 @@ export interface Arco {
   grosor: number
   paso: 1 | 2
   carril: number
+  tenue?: boolean
 }
 
 interface Trazo extends Arco {
@@ -66,7 +68,7 @@ export function Luz({ escena, arcos }: { escena: RefObject<HTMLDivElement | null
   return (
     <svg className="luz" aria-hidden="true">
       {trazos.map((t) => (
-        <g key={t.clave} className={`luz${t.color} paso${t.paso}`}>
+        <g key={t.clave} className={`luz${t.color} paso${t.paso}${t.tenue ? ' tenue' : ''}`}>
           <path className="halo" d={t.d} pathLength={1} strokeWidth={t.grosor * 4} />
           <path className="hilo" d={t.d} pathLength={1} strokeWidth={t.grosor} />
           <path className="pulso" d={t.d} pathLength={1} strokeWidth={t.grosor + 1} />
@@ -82,6 +84,8 @@ function azar(texto: string) {
   return (h >>> 0) / 4294967296
 }
 
+const LEIDO = '.marca, .barra a, h1, h2, .acciones button, .aviso, .paso, .pista, .razones li, .razones p'
+
 /** El cielo: un punto por juego del catálogo; se enciende con el color del juego tuyo con el que comparte más. */
 export function Cielo({ grafo, elegidos }: { grafo: Grafo; elegidos: { id: string; color: number }[] }) {
   const lienzo = useRef<HTMLCanvasElement>(null)
@@ -96,6 +100,11 @@ export function Cielo({ grafo, elegidos }: { grafo: Grafo; elegidos: { id: strin
       c.height = alto * escala
       const g = c.getContext('2d')!
       g.scale(escala, escala)
+      const base = c.getBoundingClientRect()
+      const cajas = [...c.parentElement!.parentElement!.querySelectorAll(LEIDO)].map((n) => {
+        const r = n.getBoundingClientRect()
+        return { left: r.left - base.left, right: r.right - base.left, top: r.top - base.top, bottom: r.bottom - base.top }
+      })
       const estilo = getComputedStyle(c)
       const dados = (JSON.parse(firma) as { id: string; color: number }[]).map((e) => ({
         color: estilo.getPropertyValue(`--c${e.color}`),
@@ -113,6 +122,7 @@ export function Cielo({ grafo, elegidos }: { grafo: Grafo; elegidos: { id: strin
         const x = azar(juego.id) * ancho
         const y = azar(`${juego.id}·`) * alto
         const radio = fuerza > 1e5 ? 4 : 1 + Math.min(fuerza / 12, 1.8)
+        if (enCalma(x, y, cajas, radio * 3 + 4)) return
         g.fillStyle = color
         if (fuerza > 3) {
           g.globalAlpha = 0.16
@@ -127,10 +137,11 @@ export function Cielo({ grafo, elegidos }: { grafo: Grafo; elegidos: { id: strin
       })
     }
     pintar()
+    void document.fonts.ready.then(pintar)
     const vigia = new ResizeObserver(pintar)
     vigia.observe(c)
     return () => vigia.disconnect()
-  }, [grafo, firma])
+  })
 
   return <canvas ref={lienzo} className="cielo" aria-hidden="true" />
 }

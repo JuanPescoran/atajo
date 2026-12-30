@@ -15,6 +15,7 @@ export interface Grafo {
 export interface Paso extends Atributo {
   con: string
   aporte: number
+  porcentaje: number
 }
 export interface Sugerencia {
   id: string
@@ -27,7 +28,13 @@ export interface Ajustes {
 }
 
 const clave = (a: Atributo) => `${a.tipo}:${a.valor}`
-const comparar = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+function comparar(a: string, b: string): number {
+  const x = Array.from(a)
+  const y = Array.from(b)
+  const i = x.findIndex((letra, n) => letra !== y[n])
+  if (i < 0) return x.length - y.length
+  return i < y.length ? x[i]!.codePointAt(0)! - y[i]!.codePointAt(0)! : 1
+}
 const sumar = (valores: readonly number[]) => valores.reduce((total, v) => total + v, 0)
 
 /** Atributos de un juego, sin repetir. */
@@ -76,7 +83,7 @@ export function validarElegidos(grafo: Grafo, elegidos: readonly string[]): void
   if (!elegidos.length) throw new ErrorAtajo('Elige al menos un juego.')
   for (const id of elegidos) {
     if (!grafo.posicion.has(id)) {
-      throw new ErrorAtajo(`No hay ningún juego con id '${id}' en el catálogo; búscalo por nombre.`)
+      throw new ErrorAtajo(`No hay ningún juego «${id}» en el catálogo; búscalo por nombre.`)
     }
   }
   if (new Set(elegidos).size !== elegidos.length) {
@@ -112,6 +119,18 @@ function puntuar(grafo: Grafo, elegidos: readonly string[]): Map<number, Termino
   return terminos
 }
 
+/**
+ * Redondea a un decimal sin dejar de sumar 100 (restos mayores). Misma regla que en Python:
+ * q = piso(aporte·1e9 + 0,5); las décimas que faltan para 1000 van a los restos más grandes y, a igual resto, al que está antes.
+ */
+export function repartir(aportes: readonly number[]): number[] {
+  const enteros = aportes.map((a) => Math.floor(a * 1e9 + 0.5))
+  const decimas = enteros.map((q) => Math.floor(q / 1e8))
+  const porResto = enteros.map((_, i) => i).sort((a, b) => (enteros[b]! % 1e8) - (enteros[a]! % 1e8) || a - b)
+  for (const i of porResto.slice(0, 1000 - sumar(decimas))) decimas[i]!++
+  return decimas.map((d) => d / 10)
+}
+
 function caminar(grafo: Grafo, terminos: Termino[], puntaje: number, elegidos: readonly string[]): Paso[] {
   const pasos = terminos.map(([con, a, valor]) => ({
     ...grafo.claves[a - grafo.juegos.length]!,
@@ -119,12 +138,14 @@ function caminar(grafo: Grafo, terminos: Termino[], puntaje: number, elegidos: r
     aporte: (100 * valor) / puntaje,
   }))
   const redondo = (x: number) => Math.floor(x * 1e9 + 0.5)
-  return pasos.sort(
+  pasos.sort(
     (a, b) =>
       redondo(b.aporte) - redondo(a.aporte) ||
       comparar(clave(a), clave(b)) ||
       elegidos.indexOf(a.con) - elegidos.indexOf(b.con),
   )
+  const porcentajes = repartir(pasos.map((p) => p.aporte))
+  return pasos.map((paso, i) => ({ ...paso, porcentaje: porcentajes[i]! }))
 }
 
 /** Sugiere los juegos más parecidos (coseno sobre atributos) que comparten algo con los elegidos. */
@@ -135,7 +156,7 @@ export function recomendar(
 ): Sugerencia[] {
   const terminos = puntuar(grafo, elegidos)
   if (!Number.isInteger(cuantos) || cuantos < 1) {
-    throw new ErrorAtajo(`«cuantos» debe ser un entero de 1 en adelante; llegó ${cuantos}.`)
+    throw new ErrorAtajo(`La cantidad de sugerencias debe ser un entero de 1 en adelante; llegó ${cuantos}.`)
   }
   const quedan = [...terminos].map(([i, filas]) => ({
     i,
@@ -184,5 +205,5 @@ const ETIQUETAS: Record<Tipo, string> = {
 /** Una línea en español para un paso del camino. */
 export function razon(paso: Paso, nombres: ReadonlyMap<string, string>): string {
   const quien = nombres.get(paso.con) ?? paso.con
-  return `${ETIQUETAS[paso.tipo]} ${paso.valor}: ${paso.aporte.toFixed(1).replace('.', ',')} % (lo compartes con ${quien})`
+  return `${ETIQUETAS[paso.tipo]} ${paso.valor}: ${paso.porcentaje.toFixed(1)} % (lo compartes con ${quien})`
 }

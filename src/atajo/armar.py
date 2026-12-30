@@ -3,10 +3,12 @@ import json
 import re
 from pathlib import Path
 
+from atajo import ErrorAtajo
 from atajo.catalogo import RUTA, validar
 from atajo.texto import normalizar
 
 CRUDO = RUTA.parent / "crudo"
+SAGAS_DE_TITULO = ("BioShock", "Burnout", "Donkey Kong", "Pac-Man")
 URL_MEJORES = "https://en.wikipedia.org/wiki/List_of_video_games_considered_the_best"
 URL_VENDIDOS = "https://en.wikipedia.org/wiki/List_of_best-selling_video_games"
 MISMO_JUEGO = {"mario kart 8 deluxe": "mario kart 8", "pokemon red blue yellow": "pokemon red and blue"}
@@ -57,7 +59,7 @@ def _base(titulo):
 
 
 def _poner_sagas(juegos):
-    sagas = sorted({j["saga"] for j in juegos if j["saga"]})
+    sagas = sorted({j["saga"] for j in juegos if j["saga"]} | set(SAGAS_DE_TITULO))
     for juego in (j for j in juegos if not j["saga"] and not j.pop("_en_tabla", False)):
         nombre = f" {normalizar(juego['juego'])} "
         calzan = [(nombre.index(f" {normalizar(s)} ") + len(normalizar(s)), len(s), s)
@@ -86,13 +88,20 @@ def armar(crudo=CRUDO):
     """Une las dos tablas copiadas de Wikipedia en las filas del catálogo."""
     juegos = {}
     for fila in _filas(Path(crudo) / "mejores.csv"):
-        juegos[_clave(fila["titulo"])] = {
+        clave = (_clave(fila["titulo"]), int(fila["anio"]))
+        if clave in juegos:
+            raise ErrorAtajo(f"mejores.csv repite «{fila['titulo']}» ({fila['anio']}); deja una sola fila.")
+        juegos[clave] = {
             "juego": fila["titulo"], "anio": int(fila["anio"]), "genero": GENEROS[fila["genero"]],
             "estudio": _empresas(fila["estudio"]), "editor": _empresas(fila["editor"]), "saga": "",
             "origen_saga": "", "plataforma": _plataformas(fila["plataforma"]), "fuente": [URL_MEJORES],
         }
     for fila in _filas(Path(crudo) / "vendidos.csv"):
-        clave = _clave(fila["titulo"])
+        nombre, anio = _clave(fila["titulo"]), int(fila["anio"])
+        iguales = [c for c in juegos if c[0] == nombre]
+        if len(iguales) > 1 and (nombre, anio) not in iguales:
+            raise ErrorAtajo(f"vendidos.csv: «{fila['titulo']}» ({anio}) puede ser varios juegos; corrige el año.")
+        clave = iguales[0] if len(iguales) == 1 else (nombre, anio)
         juego = juegos.setdefault(clave, {
             "juego": fila["titulo"], "anio": int(fila["anio"]), "genero": "", "estudio": [], "editor": [],
             "saga": "", "origen_saga": "", "plataforma": [], "fuente": [],
@@ -104,8 +113,13 @@ def armar(crudo=CRUDO):
         juego["_en_tabla"] = True
         if fila["saga"]:
             juego["saga"], juego["origen_saga"] = fila["saga"], "tabla"
-    filas = [{"id": normalizar(j["juego"]).replace(" ", "-"), **j} for j in juegos.values()]
+    filas = list(juegos.values())
     _poner_sagas(filas)
+    nombres = [nombre for nombre, _ in juegos]
+    for (nombre, anio), juego in zip(juegos, filas):
+        if nombres.count(nombre) > 1:
+            juego["juego"] = f"{juego['juego']} ({anio})"
+    filas = [{"id": normalizar(j["juego"]).replace(" ", "-"), **j} for j in filas]
     return validar(sorted(filas, key=lambda j: j["id"]))
 
 
