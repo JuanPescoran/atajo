@@ -34,7 +34,7 @@ button:disabled { cursor: default; color: var(--suave); }
 .aparte { padding: 40vh 24px; text-align: center; }
 
 .barra, main { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
-.barra { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+.barra { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
 .marca { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
 .marca svg { fill: currentColor; color: var(--c0); }
 .barra a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; }
