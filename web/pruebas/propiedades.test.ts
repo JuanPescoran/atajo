@@ -1,7 +1,7 @@
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import casos from './casos_paridad.json'
-import datos from './catalogo_muestra.json'
+import datos from './catalogo_prueba.json'
 import { abrir, type Compacto } from '../src/nucleo/catalogo'
 import { aviso, comparar, construirGrafo, recomendar } from '../src/nucleo/motor'
 import { buscar, type Juego } from '../src/nucleo/texto'

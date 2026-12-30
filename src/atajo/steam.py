@@ -132,8 +132,8 @@ def armar(ruta, cuantos=CUANTOS, tabla=ETIQUETAS):
     return validar(traducir(distinguir(mejores), tabla))
 
 
-def traer(ruta, salida, fecha, origen, cuantos=CUANTOS):
-    """Arma el catálogo y deja al lado FUENTE.md con la fecha, el origen, la huella y las filas."""
+def traer(ruta, salida, cuantos=CUANTOS):
+    """Arma el catálogo, lo guarda y lo devuelve."""
     salida = Path(salida)
     juegos = armar(ruta, cuantos)
     salida.parent.mkdir(parents=True, exist_ok=True)
@@ -141,10 +141,4 @@ def traer(ruta, salida, fecha, origen, cuantos=CUANTOS):
     if (peso := salida.stat().st_size) >= MAXIMO_BYTES:
         salida.unlink()
         raise ErrorAtajo(f"El catálogo pesa {peso} bytes y el tope es {MAXIMO_BYTES}; pide menos con «--cuantos».")
-    (salida.parent / "FUENTE.md").write_text(
-        "# De dónde sale el catálogo\n\n"
-        f"«Steam Games Dataset» de FronkonGames ({PAGINA}), licencia MIT según su página.\n\n"
-        "| Dato | Valor |\n|---|---|\n"
-        f"| Fecha | {fecha.isoformat()} |\n| Origen del CSV | {origen} |\n| SHA-256 del CSV | {huella(ruta)} |\n"
-        f"| Filas en el catálogo | {len(juegos)} |\n", encoding="utf-8", newline="\n")
     return juegos

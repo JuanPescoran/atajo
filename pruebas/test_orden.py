@@ -59,7 +59,8 @@ def test_si_hay_varios_pregunta():
 def test_los_casos_de_paridad_estan_al_dia():
     guardados = json.loads(casos.SALIDA.read_text(encoding="utf-8"))
     cerca(json.loads(json.dumps(casos.casos(casos.muestra()))), guardados)
-    assert catalogo.leer(casos.CATALOGO_DE_MUESTRA) == casos.muestra()
+    assert catalogo.leer(casos.CATALOGO_DE_PRUEBA) == casos.muestra()
+    assert catalogo.leer(casos.CATALOGO_DE_MUESTRA) == casos.armar(casos.MUESTRA_REAL)
 
 
 def test_el_readme_muestra_la_medicion_publicada():

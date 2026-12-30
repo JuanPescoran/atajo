@@ -9,7 +9,9 @@ from atajo.texto import buscar, normalizar
 RAIZ = RUTA.parents[1]
 MUESTRA = RAIZ / "pruebas" / "datos" / "juegos.csv"
 SALIDA = RAIZ / "web" / "pruebas" / "casos_paridad.json"
-CATALOGO_DE_MUESTRA = SALIDA.with_name("catalogo_muestra.json")
+CATALOGO_DE_PRUEBA = SALIDA.with_name("catalogo_prueba.json")
+MUESTRA_REAL = RUTA.with_name("muestra.csv")
+CATALOGO_DE_MUESTRA = RUTA.with_name("muestra.json")
 GUSTOS = (["1000", "1001", "1002"], ["1005", "1010", "1015", "1020"], ["2000", "1047", "1033"], ["1003"])
 CONSULTAS = ("FARO PERDIDO", "faro perdido 2021", "nube rojo", "nubes rojo", "pokémon II", "M.U.L.E.", "Baldur’s Gate",
              "faro", "zz")
@@ -38,8 +40,9 @@ def muestra():
 
 
 def escribir():
-    """Guarda los casos de paridad y el catálogo inventado con el que la página compila sin el de verdad."""
+    """Guarda los casos de paridad y la muestra de 46 juegos con la que la página compila sin el catálogo entero."""
     juegos = muestra()
     SALIDA.write_text(json.dumps(casos(juegos), ensure_ascii=False, separators=(",", ":")) + "\n",
                       encoding="utf-8", newline="\n")
-    guardar_catalogo(juegos, CATALOGO_DE_MUESTRA)
+    guardar_catalogo(juegos, CATALOGO_DE_PRUEBA)
+    guardar_catalogo(armar(MUESTRA_REAL), CATALOGO_DE_MUESTRA)

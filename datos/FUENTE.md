@@ -1,17 +1,14 @@
-# De dónde sale el catálogo
+# De dónde salen los datos
 
-| Archivo | Página | Copia consultada por la herramienta |
+| | Catálogo | Partidas para medir |
 |---|---|---|
-| `crudo/mejores.csv` | https://en.wikipedia.org/wiki/List_of_video_games_considered_the_best | 28 de diciembre de 2026 |
-| `crudo/vendidos.csv` | https://en.wikipedia.org/wiki/List_of_best-selling_video_games | 21 de diciembre de 2026 |
+| Conjunto | [Steam Games Dataset](https://huggingface.co/datasets/FronkonGames/steam-games-dataset), de FronkonGames | «Steam Video Games», de Tamber, en [una copia en GitHub](https://github.com/jessanrendell/steam) |
+| Licencia | MIT, según su página | No está clara |
+| Versión | `f977f06`, del 27 de diciembre de 2026 | `5c5e799` |
+| SHA-256 | `ed7af9b3a8f73561fa327a03ba719abb165fe36dd920ed28a33e40ebc03d10c2` | `bfa7e698bd8227ae7e836b63812af841cca1be932b063f133c173ad4e4200443` |
+| Cómo se baja | `atajo traer` | `atajo jugadores` |
+| Qué se guarda aquí | 46 juegos de muestra en `muestra.csv`; el catálogo entero se arma al publicar | Nada: solo los resultados, en `medicion.json` |
 
-Contenido de Wikipedia bajo CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), escrito por sus colaboradores. Aquí se tomaron datos de las tablas y se cambió lo siguiente al armar `catalogo.json`:
+Las dos versiones están fijadas en el código y, si el archivo que llega tiene otra huella, no se usa.
 
-- géneros traducidos al español;
-- se juntaron las filas del mismo juego de las dos listas;
-- se unificaron «2K Games», «Namco Bandai» y «Warner Bros. Games», y se quitaron «Various» y «Multi-platform»;
-- sagas que la tabla de ventas no trae, deducidas del título; BioShock, Burnout, Donkey Kong y Pac-Man se nombraron a mano porque sus títulos las comparten.
-
-## Cotejo
-
-Un revisor que no armó el catálogo comparó 30 filas al azar (semilla 7) con las dos páginas y halló bien las 30 en los datos tomados de ellas: 27 de la lista de los mejores y 3 solo de ventas. Leyó las páginas con una herramienta que resume, no el HTML. Las sagas deducidas del título no salen de la página. Las demás filas no se cotejaron.
+Del catálogo se toman nombre, año, estudio, editor, géneros, hasta 10 etiquetas y número de reseñas de los 3,000 juegos con más reseñas. Se quitan el contenido para adultos, los programas y tres etiquetas de contenido sexual. `etiquetas.json` tiene la traducción de las más comunes.

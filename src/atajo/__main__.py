@@ -2,7 +2,6 @@ import argparse
 import json
 import os
 import sys
-from datetime import date
 from pathlib import Path
 
 from atajo import ErrorAtajo, casos, catalogo, jugadores, steam
@@ -77,7 +76,7 @@ def tabla(medicion):
     lineas = ["| Método | NDCG@10 | Recall@10 | Juegos distintos | Percentil de reseñas |", "|---|---|---|---|---|"]
     for metodo in METODOS:
         d = medicion["metodos"][metodo]
-        lineas.append(f"| {NOMBRES[metodo]} | {celda(d['ndcg'])} | {celda(d['recall'])} | {d['distintos']} "
+        lineas.append(f"| {NOMBRES[metodo]} | {celda(d['ndcg'])} | {celda(d['recall'])} | {d['distintos']:,} "
                       f"| {d['conocidos']:.2f} |")
     lineas += ["", "| Diferencia de NDCG@10 | Media e intervalo |", "|---|---|"]
     lineas += [f"| {NOMBRES[d['de']]} menos {NOMBRES[d['contra']]} | {celda(d, '+')} |"
@@ -103,11 +102,10 @@ def _jugadores(args):
 
 
 def _traer(args):
-    ruta, origen = args.csv, f"archivo local «{args.csv.name}»" if args.csv else steam.DIRECCION
-    if ruta is None:
-        ruta = steam.bajar(CSV_STEAM)
-    juegos = steam.traer(ruta, args.salida, date.today(), origen, args.cuantos)
-    print(f"{len(juegos)} juegos guardados en {args.salida} ({args.salida.stat().st_size} bytes)")
+    ruta = args.csv or steam.bajar(CSV_STEAM)
+    juegos = steam.traer(ruta, args.salida, args.cuantos)
+    print(f"{len(juegos)} juegos guardados en {args.salida} ({args.salida.stat().st_size:,} bytes), "
+          f"del CSV con SHA-256 {steam.huella(ruta)}")
 
 
 def _casos(_):

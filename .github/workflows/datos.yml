@@ -25,7 +25,7 @@ jobs:
       - run: python -m atajo traer
       - run: python -m atajo jugadores
       - run: python -m atajo medir --salida salida/medicion.json
-      - run: cp datos/catalogo.json datos/FUENTE.md salida/
+      - run: cp datos/catalogo.json salida/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           name: datos

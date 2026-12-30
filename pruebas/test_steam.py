@@ -1,7 +1,6 @@
 import csv
 import hashlib
 import io
-from datetime import date
 
 import pytest
 
@@ -62,19 +61,17 @@ def test_los_mas_resenados_primero_y_los_homonimos_con_anio(tmp_path):
         ("3", "Otro"), ("2", "Faro (2005)"), ("1", "Faro (2023)")]
 
 
-def test_traer_deja_el_catalogo_y_de_donde_salio(tmp_path):
+def test_traer_deja_el_catalogo_en_espanol(tmp_path):
     ruta, salida = archivo(tmp_path, {}, {"AppID": "2", "Name": "Puente"}), tmp_path / "nueva" / "catalogo.json"
-    juegos = steam.traer(ruta, salida, date(2026, 12, 30), "prueba")
+    juegos = steam.traer(ruta, salida)
     assert catalogo.leer(salida) == juegos
     assert juegos[0]["genero"][0] == "Acción"
-    fuente = (salida.parent / "FUENTE.md").read_text(encoding="utf-8")
-    assert "2026-12-30" in fuente and steam.huella(ruta) in fuente and "MIT" in fuente
 
 
 def test_un_catalogo_que_pesa_de_mas_no_se_guarda(tmp_path, monkeypatch):
     monkeypatch.setattr(steam, "MAXIMO_BYTES", 10)
     with pytest.raises(ErrorAtajo, match="tope"):
-        steam.traer(archivo(tmp_path, {}), tmp_path / "c.json", date(2026, 12, 30), "prueba")
+        steam.traer(archivo(tmp_path, {}), tmp_path / "c.json")
     assert not (tmp_path / "c.json").exists()
 
 
