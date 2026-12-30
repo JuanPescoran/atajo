@@ -10,6 +10,7 @@
 | Saga deducida del título cuando la fuente no la trae, marcada en `origen_saga` | Sin sagas no hay camino por saga ni diversidad | Dejarlas vacías |
 | Sin dependencias de Python para usar | La biblioteca estándar alcanza | numpy, networkx, scikit-learn |
 | pytest fijado con huellas en `requisitos-pruebas.txt` | Instalación con candado sin otra herramienta | uv, Poetry |
+| rdflib solo para pruebas: ejecuta la consulta de `traer` sobre un grafo pequeño | Una respuesta grabada no detecta un error de la consulta | Revisar la consulta a ojo |
 | `web/` con React, Vite, Vitest, fast-check y TypeScript | Lo pide el diseño del proyecto | Paquetes de grafos o de estado |
 | El catálogo de Wikidata se guarda con `upload-pages-artifact` | Es la acción fijada disponible que sube un artefacto | Escribir en el repositorio |
 | El recomendador es el coseno entre atributos con peso de rareza | En la medición le ganó a PageRank sin sesgo y es más simple; se decidió viendo los usuarios de prueba | PageRank personalizado, que queda como método comparado |

@@ -17,8 +17,9 @@ CAMPOS = {"genero": "P136", "estudio": "P178", "editor": "P123", "saga": "P179",
 def consulta(limite, desde, enlaces=20):
     """Consulta SPARQL de una página de videojuegos (Q7889) con artículo en `enlaces` wikis o más."""
     etiquetas = "\n".join(
-        f"  OPTIONAL {{ ?juego wdt:{p} ?{c} . ?{c} rdfs:label ?{c}Es . FILTER(LANG(?{c}Es) = \"es\") }}\n"
-        f"  OPTIONAL {{ ?juego wdt:{p} ?{c} . ?{c} rdfs:label ?{c}En . FILTER(LANG(?{c}En) = \"en\") }}"
+        f"  OPTIONAL {{ ?juego wdt:{p} ?{c} .\n"
+        f"    OPTIONAL {{ ?{c} rdfs:label ?{c}Es . FILTER(LANG(?{c}Es) = \"es\") }}\n"
+        f"    OPTIONAL {{ ?{c} rdfs:label ?{c}En . FILTER(LANG(?{c}En) = \"en\") }} }}"
         for c, p in CAMPOS.items())
     grupos = " ".join(
         f"(GROUP_CONCAT(DISTINCT COALESCE(?{c}Es, ?{c}En); separator=\"|\") AS ?{c}s)" for c in CAMPOS)
