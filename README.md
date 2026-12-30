@@ -8,6 +8,8 @@ Nació de un proyecto universitario en grupo. Esta versión está escrita desde 
 
 ![La página con tres juegos elegidos y el camino de luz hasta un sugerido](docs/captura.png)
 
+[Demo](https://juanpescoran.github.io/atajo/) · **In English:** type three to five games you liked and get suggestions with the exact reason for each one: the shared attributes and how much each weighs, adding up to 100 %. It started with personalized PageRank, was measured, and moved to a simpler method that scored better. The evaluation is published even where it loses. Python for data and evaluation, TypeScript for the in-browser engine, with a parity test between both.
+
 ## Cómo probarlo
 
 Necesitas Python 3.11 o superior. Si tu sistema no deja instalar fuera de un entorno virtual, crea uno antes.
