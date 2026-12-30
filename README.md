@@ -6,7 +6,7 @@ Escribes de 3 a 5 juegos que te gustaron y Atajo sugiere otros, mostrando qué c
 
 Nació de un proyecto universitario en grupo. Esta versión está escrita desde cero.
 
-![La página con tres juegos elegidos y el camino de luz hasta el primer sugerido](docs/captura.png)
+![La página con tres juegos elegidos y el camino de luz hasta un sugerido](docs/captura.png)
 
 ## Cómo probarlo
 
