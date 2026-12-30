@@ -18,8 +18,8 @@ def normalizar(texto):
 
 
 def sin_anio(titulo):
-    """El título sin el año entre paréntesis que distingue a dos juegos homónimos."""
-    return re.sub(r" \((?:(?:19|20)\d\d|Q\d+)(?:, Q\d+)?\)$", "", titulo)
+    """El título sin el año o el AppID entre paréntesis que distingue a dos juegos homónimos."""
+    return re.sub(r" \((?:(?:19|20)\d\d|AppID \d+)\)$", "", titulo)
 
 
 def a_un_error(a, b):
