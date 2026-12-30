@@ -52,6 +52,6 @@ def leer(ruta=RUTA):
         datos = json.loads(Path(ruta).read_text(encoding="utf-8-sig"))
     except OSError as error:
         raise ErrorAtajo(f"No pude abrir el catálogo {ruta}: {error.strerror}. Revisa la ruta.") from error
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise ErrorAtajo(f"El catálogo {ruta} no es un JSON en UTF-8 válido: {error}.") from error
     return validar(datos.get("juegos") if isinstance(datos, dict) else None)

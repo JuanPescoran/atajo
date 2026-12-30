@@ -92,3 +92,9 @@ def test_el_catalogo_exige_el_anio_en_los_dos_homonimos():
 def test_sagas_evidentes_por_titulo(saga, ids):
     por_id = {j["id"]: j for j in leer()}
     assert [por_id[i]["saga"] for i in ids] == [saga, saga]
+
+
+def test_un_json_demasiado_anidado_da_un_mensaje(tmp_path):
+    (tmp_path / "c.json").write_text("[" * 100000, encoding="utf-8")
+    with pytest.raises(ErrorAtajo, match="JSON"):
+        leer(tmp_path / "c.json")

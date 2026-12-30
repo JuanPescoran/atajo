@@ -80,3 +80,18 @@ describe('porcentajes', () => {
     }
   })
 })
+
+describe('empates', () => {
+  const fila = (id: string) => ({ ...solo, id, juego: id, anio: null, saga: '', genero: 'g' })
+
+  it('los decide el id y no el orden de las filas', () => {
+    const lista = recomendar(construirGrafo([fila('c'), fila('b'), fila('a')]), ['c'])
+    expect(lista.map((s) => s.id)).toEqual(['a', 'b'])
+  })
+
+  it('ordena las razones como Python, por punto de código', () => {
+    const estudio = ['\u{1F600}', 'Ａ']
+    const grafo = construirGrafo(['a', 'b'].map((id) => ({ ...fila(id), genero: '', estudio })))
+    expect(recomendar(grafo, ['a'])[0]!.camino.map((p) => p.valor)).toEqual(['Ａ', '\u{1F600}'])
+  })
+})

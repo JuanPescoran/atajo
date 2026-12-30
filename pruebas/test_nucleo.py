@@ -92,3 +92,8 @@ def test_los_porcentajes_mostrados_suman_cien():
     assert razon(camino[0], {"a": "A"}) == "estudio o editor e00: 6,3 % (lo compartes con A)"
     for sugerido in recomendar(GRAFO, GUSTOS, cuantos=100):
         assert sum(round(f["porcentaje"] * 10) for f in sugerido["camino"]) == 1000
+
+
+def test_el_empate_lo_decide_el_id_y_no_el_orden_de_las_filas():
+    grafo = construir_grafo([juego("c", genero="g"), juego("b", genero="g"), juego("a", genero="g")])
+    assert [r["id"] for r in recomendar(grafo, ["c"])] == ["a", "b"]

@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 
 import pytest
 
@@ -65,3 +68,12 @@ def test_una_sola_razon_de_mas_va_en_singular(capsys):
     assert principal(["recomendar", "doom", "tetris", "the legend of zelda", "--cuantos", "10"]) == 0
     salida = capsys.readouterr().out
     assert "y 1 razón más" in salida and "y 1 razones" not in salida
+
+
+def test_cortar_la_salida_no_es_un_error():
+    orden = [sys.executable, "-m", "atajo", "recomendar", "doom", "tetris", "the legend of zelda"]
+    entorno = {**os.environ, "PYTHONPATH": str(catalogo.RUTA.parents[1] / "src"), "PYTHONUNBUFFERED": "1"}
+    with subprocess.Popen(orden, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=entorno) as proceso:
+        proceso.stdout.close()
+        errores = proceso.stderr.read()
+    assert (proceso.returncode, errores) == (0, b"")

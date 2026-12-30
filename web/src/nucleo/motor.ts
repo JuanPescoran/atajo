@@ -28,7 +28,13 @@ export interface Ajustes {
 }
 
 const clave = (a: Atributo) => `${a.tipo}:${a.valor}`
-const comparar = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+function comparar(a: string, b: string): number {
+  const x = Array.from(a)
+  const y = Array.from(b)
+  const i = x.findIndex((letra, n) => letra !== y[n])
+  if (i < 0) return x.length - y.length
+  return i < y.length ? x[i]!.codePointAt(0)! - y[i]!.codePointAt(0)! : 1
+}
 const sumar = (valores: readonly number[]) => valores.reduce((total, v) => total + v, 0)
 
 /** Atributos de un juego, sin repetir. */

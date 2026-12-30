@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -155,6 +156,8 @@ def principal(argv=None):
     except ErrorAtajo as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
     except OSError as error:
         print(f"Error: no pude leer o escribir {error.filename}: {error.strerror}.", file=sys.stderr)
         return 1
