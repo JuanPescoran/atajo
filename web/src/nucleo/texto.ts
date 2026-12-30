@@ -4,13 +4,11 @@ export interface Juego {
   id: string
   juego: string
   anio: number | null
-  genero: string
-  estudio: string[]
-  editor: string[]
-  saga: string
-  origen_saga?: string
-  plataforma: string[]
-  fuente: string[]
+  estudio: readonly string[]
+  editor: readonly string[]
+  genero: readonly string[]
+  etiqueta: readonly string[]
+  resenas: number
 }
 
 const ROMANOS = new Map(
@@ -32,9 +30,9 @@ export function normalizar(texto: string): string {
     .join(' ')
 }
 
-/** El título sin el año entre paréntesis que distingue a dos juegos homónimos. */
+/** El título sin el año o el AppID entre paréntesis que distingue a dos juegos homónimos. */
 export function sinAnio(titulo: string): string {
-  return titulo.replace(/ \((?:(?:19|20)\d\d|Q\d+)(?:, Q\d+)?\)$/, '')
+  return titulo.replace(/ \((?:(?:19|20)\d\d|AppID \d+)\)$/, '')
 }
 
 /** Dice si dos textos difieren en a lo más una tecla: cambiada, de más, de menos o dos invertidas. */

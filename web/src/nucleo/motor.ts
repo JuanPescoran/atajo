@@ -1,17 +1,19 @@
 import { ErrorAtajo, type Juego } from './texto'
 
-export type Tipo = 'saga' | 'genero' | 'empresa' | 'plataforma' | 'decada'
+export type Tipo = 'etiqueta' | 'empresa' | 'popularidad'
 export interface Atributo {
   tipo: Tipo
   valor: string
 }
-export type Arista = readonly [destino: number, peso: number]
 export interface Grafo {
   juegos: readonly Juego[]
   claves: Atributo[]
-  vecinos: Arista[][]
+  vectores: Map<number, number>[]
+  con: number[][]
+  popularidad: number[]
   posicion: Map<string, number>
 }
+/** `con` es el juego tuyo con el que se comparte; va vacío cuando la razón es que el juego es conocido. */
 export interface Paso extends Atributo {
   con: string
   aporte: number
@@ -23,57 +25,54 @@ export interface Sugerencia {
   puntaje: number
   camino: Paso[]
 }
-export interface Ajustes {
-  cuantos?: number
-}
 
 const clave = (a: Atributo) => `${a.tipo}:${a.valor}`
-function comparar(a: string, b: string): number {
-  const x = Array.from(a)
-  const y = Array.from(b)
-  const i = x.findIndex((letra, n) => letra !== y[n])
-  if (i < 0) return x.length - y.length
-  return i < y.length ? x[i]!.codePointAt(0)! - y[i]!.codePointAt(0)! : 1
-}
 const sumar = (valores: readonly number[]) => valores.reduce((total, v) => total + v, 0)
 
-/** Atributos de un juego, sin repetir. */
+/** Orden por punto de código, como en Python. */
+export function comparar(a: string, b: string): number {
+  const corto = Math.min(a.length, b.length)
+  for (let i = 0; i < corto; i++) {
+    if (a.charCodeAt(i) !== b.charCodeAt(i)) return a.codePointAt(i)! - b.codePointAt(i)!
+  }
+  return a.length - b.length
+}
+
+/** Atributos de un juego, sin repetir. El género cuenta como una etiqueta más. */
 export function atributos(juego: Juego): Atributo[] {
   const pares: Atributo[] = [
-    { tipo: 'saga', valor: juego.saga },
-    { tipo: 'genero', valor: juego.genero },
+    ...[...juego.genero, ...juego.etiqueta].map((valor) => ({ tipo: 'etiqueta' as const, valor })),
     ...[...juego.estudio, ...juego.editor].map((valor) => ({ tipo: 'empresa' as const, valor })),
-    ...juego.plataforma.map((valor) => ({ tipo: 'plataforma' as const, valor })),
   ]
-  if (juego.anio !== null) pares.push({ tipo: 'decada', valor: String(Math.floor(juego.anio / 10) * 10) })
   return [...new Map(pares.filter((p) => p.valor).map((p) => [clave(p), p])).values()]
 }
 
-/** Grafo juego–atributo. Solo entran los atributos de dos juegos o más; cada arista pesa ln(1 + N/n_a). */
+/** Grafo juego–atributo. Solo entran los atributos de dos juegos o más; cada uno pesa ln(1 + N/n_a). */
 export function construirGrafo(juegos: readonly Juego[]): Grafo {
-  const propios = juegos.map(atributos)
+  const propios = juegos.map((j) => atributos(j).map((atributo) => ({ atributo, clave: clave(atributo) })))
   const cuentas = new Map<string, { atributo: Atributo; n: number }>()
-  for (const atributo of propios.flat()) {
-    const cuenta = cuentas.get(clave(atributo))
+  for (const { atributo, clave } of propios.flat()) {
+    const cuenta = cuentas.get(clave)
     if (cuenta) cuenta.n++
-    else cuentas.set(clave(atributo), { atributo, n: 1 })
+    else cuentas.set(clave, { atributo, n: 1 })
   }
   const usados = [...cuentas].filter(([, c]) => c.n >= 2).sort(([a], [b]) => comparar(a, b))
-  const lugar = new Map(usados.map(([k, c], i) => [k, { indice: juegos.length + i, n: c.n }]))
-  const conectados = propios.filter((pares) => pares.some((p) => lugar.has(clave(p)))).length
-  const vecinos: [number, number][][] = Array.from({ length: juegos.length + usados.length }, () => [])
-  propios.forEach((pares, i) => {
-    const suyos = pares.flatMap((p) => lugar.get(clave(p)) ?? []).sort((a, b) => a.indice - b.indice)
-    for (const { indice, n } of suyos) {
-      const peso = Math.log(1 + conectados / n)
-      vecinos[i]!.push([indice, peso])
-      vecinos[indice]!.push([i, peso])
-    }
+  const lugar = new Map(usados.map(([k], i) => [k, i]))
+  const suyos = propios.map((pares) => pares.flatMap((p) => lugar.get(p.clave) ?? []).sort((a, b) => a - b))
+  const conectados = suyos.filter((s) => s.length).length
+  const pesos = usados.map(([, c]) => Math.log(1 + conectados / c.n))
+  const con: number[][] = usados.map(() => [])
+  const vectores = suyos.map((lista, i) => {
+    const norma = Math.sqrt(sumar(lista.map((a) => pesos[a]! * pesos[a]!)))
+    for (const a of lista) con[a]!.push(i)
+    return new Map(lista.map((a) => [a, pesos[a]! / norma]))
   })
   return {
     juegos,
     claves: usados.map(([, c]) => c.atributo),
-    vecinos,
+    vectores,
+    con,
+    popularidad: juegos.map((j) => Math.log(1 + j.resenas)),
     posicion: new Map(juegos.map((j, i) => [j.id, i])),
   }
 }
@@ -91,26 +90,18 @@ export function validarElegidos(grafo: Grafo, elegidos: readonly string[]): void
   }
 }
 
-function vector(grafo: Grafo, i: number): Map<number, number> {
-  const norma = Math.sqrt(sumar(grafo.vecinos[i]!.map(([, w]) => w * w)))
-  return new Map(grafo.vecinos[i]!.map(([a, w]) => [a, w / norma]))
-}
-
 type Termino = readonly [con: string, atributo: number, valor: number]
 
-function puntuar(grafo: Grafo, elegidos: readonly string[]): Map<number, Termino[]> {
+function terminosDelCoseno(grafo: Grafo, elegidos: readonly string[]): Map<number, Termino[]> {
   validarElegidos(grafo, elegidos)
   const dados = new Set(elegidos.map((id) => grafo.posicion.get(id)!))
-  const vectores = new Map<number, Map<number, number>>()
   const terminos = new Map<number, Termino[]>()
   for (const id of elegidos) {
-    for (const [a, x] of vector(grafo, grafo.posicion.get(id)!)) {
-      for (const [j] of grafo.vecinos[a]!) {
+    for (const [a, x] of grafo.vectores[grafo.posicion.get(id)!]!) {
+      for (const j of grafo.con[a]!) {
         if (dados.has(j)) continue
-        let suyo = vectores.get(j)
-        if (!suyo) vectores.set(j, (suyo = vector(grafo, j)))
+        const termino: Termino = [id, a, x * grafo.vectores[j]!.get(a)!]
         const filas = terminos.get(j)
-        const termino: Termino = [id, a, x * suyo.get(a)!]
         if (filas) filas.push(termino)
         else terminos.set(j, [termino])
       }
@@ -131,12 +122,32 @@ export function repartir(aportes: readonly number[]): number[] {
   return decimas.map((d) => d / 10)
 }
 
-function caminar(grafo: Grafo, terminos: Termino[], puntaje: number, elegidos: readonly string[]): Paso[] {
-  const pasos = terminos.map(([con, a, valor]) => ({
-    ...grafo.claves[a - grafo.juegos.length]!,
-    con,
-    aporte: (100 * valor) / puntaje,
-  }))
+interface Candidato {
+  juego: Juego
+  terminos: Termino[]
+  total: number
+  parecido: number
+  popular: number
+  puntaje: number
+}
+
+function caminar(grafo: Grafo, c: Candidato, elegidos: readonly string[]): Paso[] {
+  const pasos =
+    c.parecido > 0
+      ? c.terminos.map(([con, a, valor]) => ({
+          ...grafo.claves[a]!,
+          con,
+          aporte: (((100 * c.parecido) / c.puntaje) * valor) / c.total,
+        }))
+      : []
+  if (c.popular > 0 || !pasos.length) {
+    pasos.push({
+      tipo: 'popularidad',
+      valor: String(c.juego.resenas),
+      con: '',
+      aporte: c.puntaje ? (100 * c.popular) / c.puntaje : 100,
+    })
+  }
   const redondo = (x: number) => Math.floor(x * 1e9 + 0.5)
   pasos.sort(
     (a, b) =>
@@ -148,62 +159,42 @@ function caminar(grafo: Grafo, terminos: Termino[], puntaje: number, elegidos: r
   return pasos.map((paso, i) => ({ ...paso, porcentaje: porcentajes[i]! }))
 }
 
-/** Sugiere los juegos más parecidos (coseno sobre atributos) que comparten algo con los elegidos. */
-export function recomendar(
-  grafo: Grafo,
-  elegidos: readonly string[],
-  { cuantos = 10 }: Ajustes = {},
-): Sugerencia[] {
-  const terminos = puntuar(grafo, elegidos)
+/** puntaje = (1−λ)·parecido + λ·popularidad, solo entre los juegos que comparten algo con los elegidos. */
+export function recomendar(grafo: Grafo, elegidos: readonly string[], lambda: number, cuantos = 10): Sugerencia[] {
+  if (!(lambda >= 0 && lambda <= 1)) {
+    throw new ErrorAtajo(`«lambda» debe ser un número de 0 a 1; llegó ${lambda}.`)
+  }
   if (!Number.isInteger(cuantos) || cuantos < 1) {
     throw new ErrorAtajo(`La cantidad de sugerencias debe ser un entero de 1 en adelante; llegó ${cuantos}.`)
   }
-  const quedan = [...terminos].map(([i, filas]) => ({
-    i,
+  const crudos = [...terminosDelCoseno(grafo, elegidos)].map(([i, terminos]) => ({
     juego: grafo.juegos[i]!,
-    filas,
-    puntaje: sumar(filas.map((f) => f[2])),
+    terminos,
+    total: sumar(terminos.map((t) => t[2])),
+    fama: grafo.popularidad[i]!,
   }))
-  const redondo = (x: number) => Math.floor(x * 1e12 + 0.5)
-  quedan.sort((a, b) => redondo(b.puntaje) - redondo(a.puntaje) || comparar(a.juego.id, b.juego.id))
-  const lista: Sugerencia[] = []
-  let saga = ''
-  while (quedan.length && lista.length < cuantos) {
-    const k = quedan.findIndex((c) => !saga || c.juego.saga !== saga)
-    if (k < 0) break
-    const { juego, filas, puntaje } = quedan.splice(k, 1)[0]!
-    saga = juego.saga
-    lista.push({ id: juego.id, juego: juego.juego, puntaje, camino: caminar(grafo, filas, puntaje, elegidos) })
+  if (!crudos.length) throw new ErrorAtajo('Ningún otro juego comparte algo con los tuyos; elige otros.')
+  let mayor = 0
+  let bajo = Infinity
+  let alto = -Infinity
+  for (const { total, fama } of crudos) {
+    mayor = Math.max(mayor, total)
+    bajo = Math.min(bajo, fama)
+    alto = Math.max(alto, fama)
   }
-  if (!lista.length) throw new ErrorAtajo('Ningún otro juego comparte algo con los tuyos; elige otros.')
-  return lista
+  const candidatos: Candidato[] = crudos.map(({ fama, ...c }) => {
+    const parecido = (1 - lambda) * (c.total / mayor)
+    const popular = lambda * (alto > bajo ? (fama - bajo) / (alto - bajo) : 1)
+    return { ...c, parecido, popular, puntaje: parecido + popular }
+  })
+  const redondo = (x: number) => Math.floor(x * 1e12 + 0.5)
+  return candidatos
+    .sort((a, b) => redondo(b.puntaje) - redondo(a.puntaje) || comparar(a.juego.id, b.juego.id))
+    .slice(0, cuantos)
+    .map((c) => ({ id: c.juego.id, juego: c.juego.juego, puntaje: c.puntaje, camino: caminar(grafo, c, elegidos) }))
 }
 
 /** Explica por qué salieron menos juegos de los pedidos; vacío si salieron todos. */
-export function aviso(
-  grafo: Grafo,
-  elegidos: readonly string[],
-  lista: readonly Sugerencia[],
-  cuantos = 10,
-): string {
-  if (lista.length >= cuantos) return ''
-  const porque =
-    puntuar(grafo, elegidos).size > lista.length
-      ? 'los demás que comparten algo son de la misma saga que el último'
-      : 'ningún otro comparte algo con los tuyos'
-  return `Salen ${lista.length} de ${cuantos}: ${porque}.`
-}
-
-const ETIQUETAS: Record<Tipo, string> = {
-  saga: 'saga',
-  genero: 'género',
-  empresa: 'estudio o editor',
-  plataforma: 'plataforma',
-  decada: 'década de',
-}
-
-/** Una línea en español para un paso del camino. */
-export function razon(paso: Paso, nombres: ReadonlyMap<string, string>): string {
-  const quien = nombres.get(paso.con) ?? paso.con
-  return `${ETIQUETAS[paso.tipo]} ${paso.valor}: ${paso.porcentaje.toFixed(1)} % (lo compartes con ${quien})`
+export function aviso(lista: readonly Sugerencia[], cuantos: number): string {
+  return lista.length >= cuantos ? '' : `Salen ${lista.length} de ${cuantos}: ningún otro comparte algo con los tuyos.`
 }
