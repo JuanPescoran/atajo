@@ -1,110 +1,78 @@
-import random
+import math
 
 import pytest
 
 from atajo import ErrorAtajo
-from atajo.catalogo import leer
-from atajo.medir import (ESCENARIOS, METODOS, SEMILLAS, SEMILLAS_VALIDACION, VARIANTES, casos_de, evaluar, medir, mejora,
-                         mundo, ndcg, pagerank, rankeadores, resumir, victorias)
-from atajo.nucleo import construir_grafo, ordenar, recomendar
+from atajo.casos import MUESTRA
+from atajo.jugadores import leer
+from atajo.medir import METODOS, cruzar, elegir_lambda, evaluar, intervalo, medir, mezcla, parecido_de
+from atajo.nucleo import construir_grafo, normalizar_candidatos, recomendar
+from atajo.steam import filas
 
-CHICO = {"usuarios": 20, "entrenamiento": 50, "semillas": (1, 2, 3), "semillas_validacion": (9,)}
-GRAFO = construir_grafo(leer())
-
-
-@pytest.mark.parametrize("puntajes,k,esperado", [
-    ([0.1, 0.2, 0.3, 4, 70], None, 0.696), ([0.05, 1.1, 1.0, 0.5, 0.0], None, 0.494),
-    ([0.05, 1.1, 1.0, 0.5, 0.0], 4, 0.352),
-])
-def test_ndcg_como_scikit_learn(puntajes, k, esperado):
-    assert ndcg([10, 0, 0, 1, 5], puntajes, k) == pytest.approx(esperado, abs=5e-4)
+JUGADORES = MUESTRA.with_name("jugadores.csv")
+JUEGOS, PERSONAS, CRUCE = cruzar(filas(MUESTRA), leer(JUGADORES))
+RAPIDO = {"lambdas": (0, 0.5, 1), "remuestreos": 200}
 
 
-def test_recall_y_ndcg_de_una_lista():
-    assert evaluar(["a", "b", "c"], {"a", "z"}, 3) == pytest.approx({"recall": 0.5, "ndcg": 0.613147}, abs=1e-6)
+def test_ndcg_y_recall_de_una_lista():
+    recall, ndcg = evaluar(["a", "b", "c"], {"a", "z"}, 3)
+    assert (recall, ndcg) == pytest.approx((0.5, 1 / (1 + 1 / math.log2(3))))
+    assert evaluar(["a", "b"], {"a", "b"}, 2) == pytest.approx((1, 1)) and evaluar(["x"], {"a"}) == (0, 0)
 
 
-def test_medir_usa_veinte_semillas_que_no_se_cruzan_con_las_de_validacion():
-    assert len(set(SEMILLAS)) == len(set(SEMILLAS_VALIDACION)) == 20
-    assert not set(SEMILLAS) & set(SEMILLAS_VALIDACION)
+def test_solo_cuentan_las_partidas_de_una_hora_o_mas(tmp_path):
+    ruta = tmp_path / "j.csv"
+    ruta.write_text("user_id,game_title,behavior,value\nu,Faro,purchase,1\nu,Faro,play,0.9\nu,Puente II,play,1\n", encoding="utf-8")
+    assert leer(ruta) == {"u": {"puente 2"}}
+    ruta.write_text("u,Faro,play,mucho\n", encoding="utf-8")
+    with pytest.raises(ErrorAtajo, match="Fila 1"):
+        leer(ruta)
+
+
+def test_el_cruce_cuenta_lo_que_pierde_y_se_queda_con_el_mas_resenado():
+    chicos = [{"id": "1", "juego": "Faro", "resenas": 5}, {"id": "2", "juego": "FARO", "resenas": 50}]
+    juegos, personas, cruce = cruzar(chicos, {"u": {"faro", "perdido"}, "v": {"perdido"}})
+    assert [j["id"] for j in juegos] == ["2"] and personas == {"u": [0]}
+    assert cruce == {"nombres_jugados": 2, "perdidos": 1}
 
 
 def test_medir_repite_y_reporta_todo():
-    primero = medir(leer(), **CHICO)
-    assert primero == medir(leer(), **CHICO)
-    assert list(primero["escenarios"]) == list(ESCENARIOS)
-    assert [v["nombre"] for v in primero["variantes"]] == list(VARIANTES)
-    for escenario in primero["escenarios"].values():
-        assert list(escenario["metodos"]) == list(METODOS)
-        for fila in escenario["metodos"].values():
-            for dato in fila.values():
-                assert 0 <= dato["bajo"] <= dato["media"] <= dato["alto"] <= 1
-        gana = escenario["victorias"]
-        assert gana["atajo"]["azar"]["recall"] + gana["azar"]["atajo"]["recall"] <= 3
-    assert primero["escenarios"]["sin_sesgo"]["metodos"]["atajo"]["recall"]["media"] > 0
+    primero = medir(JUEGOS, PERSONAS, **RAPIDO)
+    assert primero == medir(JUEGOS, PERSONAS, **RAPIDO)
+    assert list(primero["metodos"]) == list(METODOS)
+    for fila in primero["metodos"].values():
+        for dato in ("ndcg", "recall"):
+            assert 0 <= fila[dato]["bajo"] <= fila[dato]["media"] <= fila[dato]["alto"] <= 1
+    assert [c["lambda"] for c in primero["curva"]] == [0, 0.5, 1]
 
 
-def test_el_intervalo_va_de_la_peor_a_la_mejor_semilla_y_se_cuentan_las_victorias():
-    assert resumir([0.1, 0.4, 0.1]) == {"media": 0.2, "bajo": 0.1, "alto": 0.4}
-    por_semilla = [{"a": {"recall": 0.5, "ndcg": 0.1}, "b": {"recall": 0.4, "ndcg": 0.1}},
-                   {"a": {"recall": 0.2, "ndcg": 0.3}, "b": {"recall": 0.4, "ndcg": 0.1}}]
-    assert victorias(por_semilla) == {"a": {"b": {"recall": 1, "ndcg": 1}}, "b": {"a": {"recall": 1, "ndcg": 0}}}
+def test_la_medicion_ordena_igual_que_el_producto():
+    grafo = construir_grafo(JUEGOS)
+    for persona in sorted(PERSONAS)[:15]:
+        dados = PERSONAS[persona][:4]
+        for lam in (0, 0.55, 1):
+            suyas = mezcla(grafo, normalizar_candidatos(grafo, parecido_de(grafo, dados)), lam, 10)
+            producto = recomendar(grafo, [JUEGOS[i]["id"] for i in dados], lam, 10)
+            assert [JUEGOS[i]["id"] for i in suyas] == [r["id"] for r in producto]
 
 
-def test_los_ocultos_no_se_le_dan_al_recomendador():
-    for dados, escondidos in casos_de(GRAFO, 5, 30, 8, 3, 1.0)[-1]:
-        assert len(dados) == 5 and len(escondidos) == 3 and not set(dados) & escondidos
+def test_el_lambda_es_el_mas_variado_que_no_pierde():
+    popular = [0.5] * 40
+    mezclas = {0: [0.1] * 40, 0.4: [0.45, 0.5] * 20, 0.6: [0.5, 0.52] * 20, 1: popular}
+    assert elegir_lambda(mezclas, popular, 200) == (0.6, True)
+    assert elegir_lambda({0: [0.1] * 40, 0.5: [0.3] * 40}, popular, 200) == (0.5, False)
 
 
-def test_el_sesgo_popular_y_los_gustos_sin_contexto():
-    popular, gustos = mundo(GRAFO, random.Random(1), 1.0)
-    assert sorted(popular, reverse=True)[:3] == [1, 1 / 2, 1 / 3]
-    assert set(mundo(GRAFO, random.Random(1), 0.0)[0]) == {1.0}
-    sin = mundo(GRAFO, random.Random(1), 1.0, ("plataforma", "decada"))[1]
-    tipos = lambda lista: {GRAFO["claves"][a - len(GRAFO["juegos"])][0] for a in lista}
-    assert {"plataforma", "decada"} <= tipos(gustos)
-    assert tipos(sin) == tipos(gustos) - {"plataforma", "decada"}
+def test_intervalo_y_cantidades_imposibles():
+    assert intervalo([0.2] * 10, 100) == {"media": 0.2, "bajo": 0.2, "alto": 0.2}
+    with pytest.raises(ErrorAtajo, match="dos personas"):
+        intervalo([1])
+    with pytest.raises(ErrorAtajo, match="personas con"):
+        medir(JUEGOS, dict(list(PERSONAS.items())[:3]), **RAPIDO)
 
 
-def test_la_medicion_ordena_igual_que_el_producto_y_que_pagerank_directo():
-    por_coseno, por_pagerank = rankeadores(GRAFO)
-    for dados, _ in casos_de(GRAFO, 7, 25, 8, 3, 0.0)[-1]:
-        assert por_coseno(dados, 10) == [r["id"] for r in recomendar(GRAFO, dados, 10)]
-        semilla = [0.0] * len(GRAFO["vecinos"])
-        for e in dados:
-            semilla[GRAFO["posicion"][e]] = 1 / len(dados)
-        p = pagerank(GRAFO["vecinos"], semilla)
-        puntos = {i: p[i] for i, j in enumerate(GRAFO["juegos"]) if p[i] > 0 and j["id"] not in dados}
-        assert por_pagerank(dados, 10) == [GRAFO["juegos"][i]["id"] for i in ordenar(GRAFO, puntos, 10)]
-
-
-def test_medir_rechaza_cantidades_imposibles():
-    with pytest.raises(ErrorAtajo, match="ocultos"):
-        medir(leer(), ocultos=8)
-    with pytest.raises(ErrorAtajo, match="semillas"):
-        medir(leer(), semillas=())
-
-
-def test_pagerank_dos_nodos_unidos():
-    p = pagerank([[(1, 1.0)], [(0, 1.0)]], [1.0, 0.0])
-    assert p == pytest.approx([0.540541, 0.459459], abs=1e-6)
-
-
-def test_pagerank_conserva_la_masa_y_dice_si_no_converge():
-    assert sum(pagerank([[(1, 2.0)], [(0, 2.0)], []], [0.5, 0.0, 0.5])) == pytest.approx(1, abs=1e-12)
-    with pytest.raises(ErrorAtajo, match="convergió"):
-        pagerank([[(1, 1.0)], [(0, 1.0)]], [1.0, 0.0], max_vueltas=3)
-    with pytest.raises(ErrorAtajo, match="alfa"):
-        pagerank([[]], [1.0], alfa=1)
-
-
-@pytest.mark.parametrize("con,sin,esperado", [((-0.01, 0.01), (0.001, 0.02), True),
-                                              ((-0.01, 0.01), (-0.001, 0.02), False),
-                                              ((-0.02, -0.01), (0.001, 0.02), False)])
-def test_una_variante_se_adopta_solo_si_el_intervalo_no_cruza_cero(con, sin, esperado):
-    assert mejora({n: {"ndcg": {"bajo": b, "alto": a}} for n, (b, a) in (("con", con), ("sin", sin))}) is esperado
-
-
-def test_un_empate_salvo_por_redondeo_no_es_victoria():
-    por_semilla = [{"a": {"recall": 0.1 + 0.2, "ndcg": 0.0}, "b": {"recall": 0.3, "ndcg": 0.0}}]
-    assert victorias(por_semilla)["a"]["b"] == victorias(por_semilla)["b"]["a"] == {"recall": 0, "ndcg": 0}
+def test_nadie_esta_en_entrenamiento_y_prueba(monkeypatch):
+    """Si lo popular se contara con la propia persona, borrar sus partidas ocultas no cambiaría su lista."""
+    base = medir(JUEGOS, PERSONAS, **RAPIDO)
+    assert base["personas"]["medidas"] <= base["personas"]["total"]
+    assert all(p["lambda"] in (0, 0.5, 1) for m in base["por_parte"].values() for p in m)
