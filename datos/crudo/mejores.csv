@@ -1,0 +1,186 @@
+anio;titulo;genero;estudio;editor;plataforma
+1980;Adventure;Action-adventure;Atari, Inc.;;Atari 2600
+1980;Battlezone;Vehicle simulation;Atari, Inc.;;Arcade
+1980;Missile Command;Shoot 'em up;Atari, Inc.;;Arcade
+1980;Pac-Man;Maze;Namco;;Arcade
+1981;Centipede;Shoot 'em up;Atari, Inc.;;Arcade
+1981;Defender;Shoot 'em up;Williams Electronics;;Arcade
+1981;Donkey Kong;Platform;Nintendo R&D1;Nintendo;Arcade
+1981;Frogger;Action;Konami;Konami, Sega;Arcade
+1981;Galaga;Shoot 'em up;Namco;;Arcade
+1981;Tempest;Shoot 'em up;Atari, Inc.;;Arcade
+1982;Joust;Action;Williams Electronics;;Arcade
+1982;Ms. Pac-Man;Maze;General Computer Corporation;Midway;Arcade
+1982;Pitfall!;Platform;Activision;;Atari 2600
+1982;Pole Position;Racing;Namco;;Arcade
+1982;Robotron: 2084;Top-down shooter;Vid Kidz;Williams Electronics;Arcade
+1983;Archon: The Light and the Dark;Strategy;Free Fall Associates;Electronic Arts;Atari 8-bit
+1983;Lode Runner;Platform;Doug Smith;Broderbund;Apple II
+1983;M.U.L.E.;Business simulation;Ozark Softscape;Electronic Arts;Atari 8-bit, Commodore 64
+1983;Star Wars;Rail shooter;Atari, Inc.;;Arcade
+1984;Elite;Space flight simulator;David Braben and Ian Bell;Acornsoft;BBC Micro
+1984;Marble Madness;Action;Atari Games;;Arcade
+1985;Gauntlet;Hack and slash;Atari Games;;Arcade
+1985;Ghosts 'n Goblins;Platform;Capcom;;Arcade
+1985;A Mind Forever Voyaging;Adventure;Infocom;;Apple II, Commodore 128, PC, Mac
+1985;Super Mario Bros.;Platform;Nintendo R&D4;Nintendo;NES
+1985;Tetris;Puzzle;Alexey Pajitnov;Elorg;Electronika 60
+1985;Ultima IV: Quest of the Avatar;Role-playing;Origin Systems;;Apple II
+1986;Arkanoid;Block breaker;Taito;;Arcade
+1986;Bubble Bobble;Platform;Taito;;Arcade
+1986;Castlevania;Platform;Konami;;NES
+1986;The Legend of Zelda;Action-adventure;Nintendo R&D4;Nintendo;NES
+1986;Metroid;Action-adventure;Nintendo R&D1, Intelligent Systems;Nintendo;NES
+1986;Out Run;Racing;Sega;;Arcade
+1987;Contra;Run and gun;Konami;;Arcade
+1987;Double Dragon;Beat 'em up;Technōs Japan;Taito;Arcade
+1987;Dungeon Master;Role-playing;FTL Games;;Atari ST
+1987;Head over Heels;Action-adventure;Ocean Software;;ZX Spectrum
+1987;Mike Tyson's Punch-Out!!;Sports;Nintendo R&D3;Nintendo;NES
+1987;R-Type;Shoot 'em up;Irem;;Arcade
+1988;Mega Man 2;Platform;Capcom;;NES
+1988;Ninja Gaiden;Platform;Tecmo;;NES
+1988;Super Mario Bros. 3;Platform;Nintendo R&D4;Nintendo;NES
+1989;Final Fight;Beat 'em up;Capcom;;Arcade
+1989;Golden Axe;Beat 'em up;Team Shinobi;Sega;Arcade
+1989;Populous;God game;Bullfrog Productions;Electronic Arts;Amiga
+1989;Prince of Persia;Platform;Broderbund;;Apple II
+1989;SimCity;City-building;Maxis;;Amiga, Mac
+1990;Pilotwings;Flight simulation;Nintendo EAD;Nintendo;Super NES
+1990;The Secret of Monkey Island;Adventure;Lucasfilm Games;;PC
+1990;Speedball 2: Brutal Deluxe;Sports;The Bitmap Brothers;Image Works;Amiga, Atari ST
+1990;Super Mario World;Platform;Nintendo EAD;Nintendo;Super NES
+1990;Wing Commander;Space flight simulator;Origin Systems;;PC
+1991;Another World;Platform;Delphine Software;;Amiga, Atari ST
+1991;Civilization;Turn-based strategy;MicroProse;;PC
+1991;Final Fantasy IV;Role-playing;Square;;Super NES
+1991;The Legend of Zelda: A Link to the Past;Action-adventure;Nintendo EAD;Nintendo;Super NES
+1991;Lemmings;Puzzle;DMA Design;Psygnosis;Amiga
+1991;Micro Machines;Racing;Codemasters;Camerica;NES
+1991;Sonic the Hedgehog;Platform;Sonic Team;Sega;Sega Genesis
+1992;Alone in the Dark;Survival horror;Infogrames;;PC
+1992;Contra III: The Alien Wars;Run and gun;Konami;;Super NES
+1992;Dune II;Real-time strategy;Westwood Studios;Virgin Games;PC
+1992;Flashback;Platform;Delphine Software International;U.S. Gold;Amiga
+1992;Indiana Jones and the Fate of Atlantis;Adventure;LucasArts;;PC
+1992;Mortal Kombat;Fighting;Midway;;Arcade
+1993;Day of the Tentacle;Adventure;LucasArts;;PC
+1993;Doom;First-person shooter;id Software;;PC
+1993;Gunstar Heroes;Run and gun;Treasure;Sega;Sega Genesis
+1993;The Legend of Zelda: Link's Awakening;Action-adventure;Nintendo EAD;Nintendo;Game Boy
+1993;Mega Man X;Platform;Capcom;;Super NES
+1993;Mortal Kombat II;Fighting;Midway;;Arcade
+1994;Daytona USA;Racing;Sega AM2;Sega;Arcade
+1994;Donkey Kong Country;Platform;Rare;Nintendo;Super NES
+1994;Doom II;First-person shooter;id Software;;PC
+1994;EarthBound;Role-playing;Ape Inc., HAL Laboratory;Nintendo;Super NES
+1994;Final Fantasy VI;Role-playing;Square;;Super NES
+1994;Puzzle Bobble;Puzzle;Taito;;Arcade
+1995;Chrono Trigger;Role-playing;Square;;Super NES
+1995;Command & Conquer;Real-time strategy;Westwood Studios;;PC
+1995;MechWarrior 2: 31st Century Combat;Vehicle simulation;Activision;;PC
+1995;Sega Rally Championship;Racing;Sega AM3;Sega;Arcade
+1995;Warcraft II: Tides of Darkness;Real-time strategy;Blizzard Entertainment;Davidson & Associates;PC
+1995;Wipeout;Racing;Psygnosis;;PC, PlayStation
+1996;Civilization II;Turn-based strategy;MicroProse;;PC
+1996;Command & Conquer: Red Alert;Real-time strategy;Westwood Studios;;PC
+1996;Duke Nukem 3D;First-person shooter;3D Realms;FormGen;PC
+1996;Mario Kart 64;Kart racing;Nintendo EAD;Nintendo;Nintendo 64
+1996;Nights into Dreams;Action;Sonic Team;Sega;Saturn
+1996;PaRappa the Rapper;Rhythm;NanaOn-Sha;Sony Computer Entertainment;PlayStation
+1996;Pokémon Red and Blue;Role-playing;Game Freak;Nintendo;Game Boy
+1997;Age of Empires;Real-time strategy;Ensemble Studios;Microsoft;PC
+1997;Castlevania: Symphony of the Night;Action role-playing;Konami Computer Entertainment Tokyo;Konami;PlayStation
+1997;Diablo;Action role-playing;Blizzard North;Blizzard Entertainment;PC
+1997;Fallout;Role-playing;Interplay Productions;;PC
+1998;Baldur's Gate;Role-playing;BioWare;Black Isle Studios, Interplay Entertainment;PC
+1998;Banjo-Kazooie;Platform;Rare;Nintendo;Nintendo 64
+1998;Crash Bandicoot: Warped;Platform;Naughty Dog;Sony Computer Entertainment;PlayStation
+1998;Dance Dance Revolution;Rhythm;Bemani;Konami;Arcade
+1999;Age of Empires II;Real-time strategy;Ensemble Studios;Microsoft;PC
+1999;Crazy Taxi;Racing;Sega AM3;Sega;Arcade
+1999;EverQuest;MMORPG;Verant Interactive, 989 Studios;Sony Online Entertainment;PC
+1999;Final Fantasy VIII;Role-playing;Square;;PlayStation
+2000;Baldur's Gate II: Shadows of Amn;Role-playing;BioWare;Black Isle Studios, Interplay Entertainment;PC
+2000;Counter-Strike;First-person shooter;Valve Corporation;Sierra Studios;PC
+2000;Deus Ex;Action role-playing;Ion Storm;Eidos Interactive;PC
+2000;Diablo II;Action role-playing;Blizzard North;Blizzard Entertainment;PC
+2001;Advance Wars;Turn-based strategy;Intelligent Systems;Nintendo;Game Boy Advance
+2001;Animal Crossing;Life simulation;Nintendo EAD;Nintendo;Nintendo 64
+2001;Devil May Cry;Action-adventure;Capcom Production Studio 4;Capcom;PS2
+2001;Final Fantasy X;Role-playing;Square Product Development Division 1;Square;PS2
+2002;Battlefield 1942;First-person shooter;Digital Illusions CE;Electronic Arts;PC
+2002;The Elder Scrolls III: Morrowind;Action role-playing;Bethesda Game Studios;Bethesda Softworks;PC
+2002;Eternal Darkness: Sanity's Requiem;Survival horror;Silicon Knights;Nintendo;GameCube
+2002;Grand Theft Auto: Vice City;Action-adventure;Rockstar North;Rockstar Games;PS2
+2003;Beyond Good & Evil;Action-adventure;Ubisoft Pictures, Ubisoft Milan;Ubisoft;PS2
+2003;F-Zero GX;Racing;Amusement Vision;Nintendo;GameCube
+2003;Max Payne 2: The Fall of Max Payne;Third-person shooter;Remedy Entertainment;Rockstar Games;PC
+2003;Prince of Persia: The Sands of Time;Action-adventure;Ubisoft Montreal;Ubisoft;GameCube, PS2, Xbox
+2004;Burnout 3: Takedown;Racing;Criterion Games;Electronic Arts;PS2, Xbox
+2004;The Chronicles of Riddick: Escape from Butcher Bay;Stealth;Starbreeze Studios, Tigon Studios;Vivendi Universal Games;Xbox
+2004;Dragon Quest VIII;Role-playing;Level-5;Square Enix;PS2
+2004;Gran Turismo 4;Racing;Polyphony Digital;Sony Computer Entertainment;PS2
+2005;Battlefield 2;First-person shooter;Digital Illusions CE;Electronic Arts;PC
+2005;Call of Duty 2;First-person shooter;Infinity Ward;Activision;PC
+2005;Civilization IV;Turn-based strategy;Firaxis Games;2K;PC
+2005;Devil May Cry 3: Dante's Awakening;Action-adventure;Capcom Production Studio 1;Capcom;PS2
+2006;Company of Heroes;Real-time strategy;Relic Entertainment;THQ;PC
+2006;The Elder Scrolls IV: Oblivion;Action role-playing;Bethesda Game Studios;2K, Bethesda Softworks;PC, Xbox 360
+2006;Gears of War;Third-person shooter;Epic Games;Microsoft Game Studios;Xbox 360
+2006;Hitman: Blood Money;Stealth;IO Interactive;Eidos Interactive;PC, PS2, Xbox, Xbox 360
+2007;BioShock;First-person shooter;2K Boston, 2K Australia;2K;PC, Xbox 360
+2007;Call of Duty 4: Modern Warfare;First-person shooter;Infinity Ward;Activision;PC, PS3, Xbox 360
+2007;God of War II;Action-adventure;Santa Monica Studio;Sony Computer Entertainment;PS2
+2007;Halo 3;First-person shooter;Bungie;Microsoft Game Studios;Xbox 360
+2008;Braid;Puzzle-platform;Number None;Microsoft Game Studios;Xbox 360
+2008;Burnout Paradise;Racing;Criterion Games;Electronic Arts;PC, PS3, Xbox 360
+2008;Dead Space;Survival horror;EA Redwood Shores;Electronic Arts;PC, PS3, Xbox 360
+2008;Fable II;Action role-playing;Lionhead Studios;Microsoft Game Studios;Xbox 360
+2009;Angry Birds;Puzzle;Rovio Entertainment;;Maemo, iOS
+2009;Assassin's Creed II;Action-adventure;Ubisoft Montreal;Ubisoft;PS3, Xbox 360
+2009;Batman: Arkham Asylum;Action-adventure;Rocksteady Studios;Eidos Interactive, Warner Bros.;PS3, Xbox 360
+2009;Bayonetta;Action-adventure;PlatinumGames;Sega;PS3, Xbox 360
+2010;Assassin's Creed: Brotherhood;Action-adventure;Ubisoft Montreal;Ubisoft;PS3, Xbox 360
+2010;Civilization V;Turn-based strategy;Firaxis Games;2K;PC
+2010;Fallout: New Vegas;Action role-playing;Obsidian Entertainment;Bethesda Softworks;PC, PS3, Xbox 360
+2010;God of War III;Action-adventure;Santa Monica Studio;Sony Computer Entertainment;PS3
+2011;Batman: Arkham City;Action-adventure;Rocksteady Studios;Warner Bros.;PS3, Xbox 360
+2011;Dark Souls;Action role-playing;FromSoftware;Namco Bandai;PS3, Xbox 360
+2011;The Elder Scrolls V: Skyrim;Action role-playing;Bethesda Game Studios;Bethesda Softworks;PC, PS3, Xbox 360
+2011;Minecraft;Sandbox;Mojang Studios;;PC, Mac, Linux
+2012;Borderlands 2;Action role-playing;Gearbox Software;2K;PC, PS3, Xbox 360
+2012;Dishonored;Stealth;Arkane Studios;Bethesda Softworks;PC, PS3, Xbox 360
+2012;Far Cry 3;First-person shooter;Ubisoft Montreal;Ubisoft;PC, PS3, Xbox 360
+2012;Fire Emblem Awakening;Tactical role-playing;Intelligent Systems;Nintendo;Nintendo 3DS
+2013;Assassin's Creed IV: Black Flag;Action-adventure;Ubisoft Montreal;Ubisoft;PC, PS3, PS4, Wii U, Xbox 360, Xbox One
+2013;BioShock Infinite;First-person shooter;Irrational Games;2K;PC, PS3, Xbox 360
+2013;Dota 2;MOBA;Valve Corporation;;PC
+2013;Final Fantasy XIV: A Realm Reborn;MMORPG;Square Enix Business Division 5;Square Enix;PC, PS3
+2014;Alien: Isolation;Survival horror;Creative Assembly;Sega;PC, PS3, PS4, Xbox 360, Xbox One
+2014;Destiny;First-person shooter;Bungie;Activision;PS3, PS4, Xbox 360, Xbox One
+2014;Hearthstone;Digital collectible card;Blizzard Entertainment;;PC, Mac
+2014;Mario Kart 8;Kart racing;Nintendo EAD;Nintendo;Wii U
+2015;Bloodborne;Action role-playing;FromSoftware;Sony Computer Entertainment;PS4
+2015;Life Is Strange;Adventure;Dontnod Entertainment;Square Enix;PC, PS3, PS4, Xbox 360, Xbox One
+2015;Metal Gear Solid V: The Phantom Pain;Stealth;Kojima Productions;Konami;PC, PS3, PS4, Xbox 360, Xbox One
+2015;Rocket League;Sports;Psyonix;;PC, PS4
+2016;Dishonored 2;Stealth;Arkane Lyon;Bethesda Softworks;PC, PS4, Xbox One
+2016;Inside;Puzzle-platform;Playdead;;Xbox One, PC
+2016;Overwatch;First-person shooter;Blizzard Entertainment;;PC, PS4, Xbox One
+2016;Persona 5;Role-playing;P-Studio;Atlus;PS3, PS4
+2017;Divinity: Original Sin II;Role-playing;Larian Studios;;PC
+2017;Fortnite;Third-person shooter;Epic Games;;PC, Mac, PS4, Xbox One
+2017;Hollow Knight;Action-adventure;Team Cherry;;PC
+2017;Nier: Automata;Action role-playing;PlatinumGames;Square Enix;PS4
+2018;Celeste;Platform;Maddy Makes Games;;Linux, Mac, Nintendo Switch, PC, PS4
+2018;God of War;Action-adventure;Santa Monica Studio;Sony Interactive Entertainment;PS4
+2018;Red Dead Redemption 2;Action-adventure;Rockstar Games;;PS4, Xbox One
+2018;Return of the Obra Dinn;Adventure;Lucas Pope;3909 LLC.;Mac, PC
+2019;Disco Elysium;Role-playing;ZA/UM;;PC
+2019;Outer Wilds;Action-adventure;Mobius Digital;Annapurna Interactive;PC, Xbox One
+2020;Animal Crossing: New Horizons;Life simulation;Nintendo EPD;Nintendo;Nintendo Switch
+2020;Hades;Roguelike;Supergiant Games;;PC, Mac, Nintendo Switch
+2020;The Last of Us Part II;Action-adventure;Naughty Dog;Sony Interactive Entertainment;PS4
+2022;Elden Ring;Action role-playing;FromSoftware;Bandai Namco;PC, PS4, PS5, Xbox One, Xbox Series X/S
+2023;Baldur's Gate 3;Role-playing;Larian Studios;;PC
