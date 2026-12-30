@@ -1,0 +1,566 @@
+{
+ "parametros": {
+  "semillas": [
+   2026,
+   2027,
+   2028,
+   2029,
+   2030,
+   2031,
+   2032,
+   2033,
+   2034,
+   2035,
+   2036,
+   2037,
+   2038,
+   2039,
+   2040,
+   2041,
+   2042,
+   2043,
+   2044,
+   2045
+  ],
+  "semillas_validacion": [
+   3026,
+   3027,
+   3028,
+   3029,
+   3030,
+   3031,
+   3032,
+   3033,
+   3034,
+   3035,
+   3036,
+   3037,
+   3038,
+   3039,
+   3040,
+   3041,
+   3042,
+   3043,
+   3044,
+   3045
+  ],
+  "usuarios": 500,
+  "entrenamiento": 2000,
+  "por_usuario": 8,
+  "ocultos": 3,
+  "k": 10,
+  "juegos": 223
+ },
+ "escenarios": {
+  "con_sesgo": {
+   "metodos": {
+    "atajo": {
+     "recall": {
+      "media": 0.0848,
+      "bajo": 0.066,
+      "alto": 0.116
+     },
+     "ndcg": {
+      "media": 0.0569,
+      "bajo": 0.0442,
+      "alto": 0.0855
+     }
+    },
+    "popularidad": {
+     "recall": {
+      "media": 0.3963,
+      "bajo": 0.3793,
+      "alto": 0.4147
+     },
+     "ndcg": {
+      "media": 0.3413,
+      "bajo": 0.3256,
+      "alto": 0.3571
+     }
+    },
+    "pagerank": {
+     "recall": {
+      "media": 0.0756,
+      "bajo": 0.0507,
+      "alto": 0.0993
+     },
+     "ndcg": {
+      "media": 0.0483,
+      "bajo": 0.0335,
+      "alto": 0.0647
+     }
+    },
+    "azar": {
+     "recall": {
+      "media": 0.0471,
+      "bajo": 0.0353,
+      "alto": 0.0587
+     },
+     "ndcg": {
+      "media": 0.0298,
+      "bajo": 0.0207,
+      "alto": 0.0363
+     }
+    }
+   },
+   "victorias": {
+    "atajo": {
+     "popularidad": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "pagerank": {
+      "recall": 15,
+      "ndcg": 16
+     },
+     "azar": {
+      "recall": 20,
+      "ndcg": 20
+     }
+    },
+    "popularidad": {
+     "atajo": {
+      "recall": 20,
+      "ndcg": 20
+     },
+     "pagerank": {
+      "recall": 20,
+      "ndcg": 20
+     },
+     "azar": {
+      "recall": 20,
+      "ndcg": 20
+     }
+    },
+    "pagerank": {
+     "atajo": {
+      "recall": 5,
+      "ndcg": 4
+     },
+     "popularidad": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "azar": {
+      "recall": 19,
+      "ndcg": 20
+     }
+    },
+    "azar": {
+     "atajo": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "popularidad": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "pagerank": {
+      "recall": 1,
+      "ndcg": 0
+     }
+    }
+   }
+  },
+  "sin_sesgo": {
+   "metodos": {
+    "atajo": {
+     "recall": {
+      "media": 0.1202,
+      "bajo": 0.1073,
+      "alto": 0.1427
+     },
+     "ndcg": {
+      "media": 0.0846,
+      "bajo": 0.076,
+      "alto": 0.1
+     }
+    },
+    "popularidad": {
+     "recall": {
+      "media": 0.0698,
+      "bajo": 0.054,
+      "alto": 0.082
+     },
+     "ndcg": {
+      "media": 0.0469,
+      "bajo": 0.0379,
+      "alto": 0.0576
+     }
+    },
+    "pagerank": {
+     "recall": {
+      "media": 0.1046,
+      "bajo": 0.0927,
+      "alto": 0.1187
+     },
+     "ndcg": {
+      "media": 0.0681,
+      "bajo": 0.0596,
+      "alto": 0.0782
+     }
+    },
+    "azar": {
+     "recall": {
+      "media": 0.0449,
+      "bajo": 0.0367,
+      "alto": 0.054
+     },
+     "ndcg": {
+      "media": 0.0289,
+      "bajo": 0.0235,
+      "alto": 0.0359
+     }
+    }
+   },
+   "victorias": {
+    "atajo": {
+     "popularidad": {
+      "recall": 20,
+      "ndcg": 20
+     },
+     "pagerank": {
+      "recall": 20,
+      "ndcg": 20
+     },
+     "azar": {
+      "recall": 20,
+      "ndcg": 20
+     }
+    },
+    "popularidad": {
+     "atajo": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "pagerank": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "azar": {
+      "recall": 19,
+      "ndcg": 20
+     }
+    },
+    "pagerank": {
+     "atajo": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "popularidad": {
+      "recall": 20,
+      "ndcg": 20
+     },
+     "azar": {
+      "recall": 20,
+      "ndcg": 20
+     }
+    },
+    "azar": {
+     "atajo": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "popularidad": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "pagerank": {
+      "recall": 0,
+      "ndcg": 0
+     }
+    }
+   }
+  },
+  "con_sesgo_sin_contexto": {
+   "metodos": {
+    "atajo": {
+     "recall": {
+      "media": 0.0808,
+      "bajo": 0.0633,
+      "alto": 0.1227
+     },
+     "ndcg": {
+      "media": 0.0551,
+      "bajo": 0.0437,
+      "alto": 0.0841
+     }
+    },
+    "popularidad": {
+     "recall": {
+      "media": 0.4133,
+      "bajo": 0.3867,
+      "alto": 0.4367
+     },
+     "ndcg": {
+      "media": 0.3596,
+      "bajo": 0.3391,
+      "alto": 0.3829
+     }
+    },
+    "pagerank": {
+     "recall": {
+      "media": 0.076,
+      "bajo": 0.0567,
+      "alto": 0.0987
+     },
+     "ndcg": {
+      "media": 0.0494,
+      "bajo": 0.0353,
+      "alto": 0.0706
+     }
+    },
+    "azar": {
+     "recall": {
+      "media": 0.0456,
+      "bajo": 0.038,
+      "alto": 0.0513
+     },
+     "ndcg": {
+      "media": 0.0287,
+      "bajo": 0.0232,
+      "alto": 0.0347
+     }
+    }
+   },
+   "victorias": {
+    "atajo": {
+     "popularidad": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "pagerank": {
+      "recall": 14,
+      "ndcg": 16
+     },
+     "azar": {
+      "recall": 20,
+      "ndcg": 20
+     }
+    },
+    "popularidad": {
+     "atajo": {
+      "recall": 20,
+      "ndcg": 20
+     },
+     "pagerank": {
+      "recall": 20,
+      "ndcg": 20
+     },
+     "azar": {
+      "recall": 20,
+      "ndcg": 20
+     }
+    },
+    "pagerank": {
+     "atajo": {
+      "recall": 6,
+      "ndcg": 4
+     },
+     "popularidad": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "azar": {
+      "recall": 20,
+      "ndcg": 20
+     }
+    },
+    "azar": {
+     "atajo": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "popularidad": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "pagerank": {
+      "recall": 0,
+      "ndcg": 0
+     }
+    }
+   }
+  },
+  "sin_sesgo_sin_contexto": {
+   "metodos": {
+    "atajo": {
+     "recall": {
+      "media": 0.1098,
+      "bajo": 0.0953,
+      "alto": 0.1247
+     },
+     "ndcg": {
+      "media": 0.0767,
+      "bajo": 0.0649,
+      "alto": 0.0862
+     }
+    },
+    "popularidad": {
+     "recall": {
+      "media": 0.0698,
+      "bajo": 0.06,
+      "alto": 0.0847
+     },
+     "ndcg": {
+      "media": 0.0453,
+      "bajo": 0.0372,
+      "alto": 0.0595
+     }
+    },
+    "pagerank": {
+     "recall": {
+      "media": 0.1044,
+      "bajo": 0.09,
+      "alto": 0.1153
+     },
+     "ndcg": {
+      "media": 0.069,
+      "bajo": 0.0569,
+      "alto": 0.0789
+     }
+    },
+    "azar": {
+     "recall": {
+      "media": 0.0461,
+      "bajo": 0.0367,
+      "alto": 0.0607
+     },
+     "ndcg": {
+      "media": 0.029,
+      "bajo": 0.0207,
+      "alto": 0.0364
+     }
+    }
+   },
+   "victorias": {
+    "atajo": {
+     "popularidad": {
+      "recall": 20,
+      "ndcg": 20
+     },
+     "pagerank": {
+      "recall": 16,
+      "ndcg": 18
+     },
+     "azar": {
+      "recall": 20,
+      "ndcg": 20
+     }
+    },
+    "popularidad": {
+     "atajo": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "pagerank": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "azar": {
+      "recall": 20,
+      "ndcg": 20
+     }
+    },
+    "pagerank": {
+     "atajo": {
+      "recall": 4,
+      "ndcg": 2
+     },
+     "popularidad": {
+      "recall": 20,
+      "ndcg": 20
+     },
+     "azar": {
+      "recall": 20,
+      "ndcg": 20
+     }
+    },
+    "azar": {
+     "atajo": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "popularidad": {
+      "recall": 0,
+      "ndcg": 0
+     },
+     "pagerank": {
+      "recall": 0,
+      "ndcg": 0
+     }
+    }
+   }
+  }
+ },
+ "variantes": [
+  {
+   "nombre": "sin plataforma ni d\u00e9cada",
+   "mejora": false,
+   "escenarios": {
+    "con_sesgo": {
+     "recall": {
+      "media": -0.012,
+      "bajo": -0.0533,
+      "alto": 0.0033,
+      "victorias": 3
+     },
+     "ndcg": {
+      "media": -0.008,
+      "bajo": -0.0402,
+      "alto": 0.0072,
+      "victorias": 4
+     }
+    },
+    "sin_sesgo": {
+     "recall": {
+      "media": -0.0169,
+      "bajo": -0.0307,
+      "alto": -0.004,
+      "victorias": 0
+     },
+     "ndcg": {
+      "media": -0.0118,
+      "bajo": -0.0198,
+      "alto": -0.0033,
+      "victorias": 0
+     }
+    }
+   }
+  },
+  {
+   "nombre": "rareza al cuadrado",
+   "mejora": false,
+   "escenarios": {
+    "con_sesgo": {
+     "recall": {
+      "media": -0.0077,
+      "bajo": -0.0167,
+      "alto": 0.0027,
+      "victorias": 3
+     },
+     "ndcg": {
+      "media": -0.005,
+      "bajo": -0.0109,
+      "alto": 0.0056,
+      "victorias": 1
+     }
+    },
+    "sin_sesgo": {
+     "recall": {
+      "media": -0.0141,
+      "bajo": -0.026,
+      "alto": -0.0053,
+      "victorias": 0
+     },
+     "ndcg": {
+      "media": -0.0089,
+      "bajo": -0.014,
+      "alto": -0.0025,
+      "victorias": 0
+     }
+    }
+   }
+  }
+ ]
+}
