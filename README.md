@@ -1,5 +1,7 @@
 # <img src="web/public/favicon.svg" width="28" alt=""> Atajo
 
+[![CI](https://github.com/JuanPescoran/atajo/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanPescoran/atajo/actions/workflows/ci.yml)
+
 Escribes de 3 a 5 juegos que te gustaron y Atajo sugiere otros, mostrando qué comparte cada uno con los tuyos; es para quien quiere descubrir algo sin crear una cuenta ni tener historial.
 
 **Antes de usarlo:** en la medición con usuarios sintéticos que tienden a jugar lo popular, recomendar simplemente lo más popular le gana a Atajo por mucho. Los números están abajo.
