@@ -1,0 +1,151 @@
+{
+ "head": {
+  "vars": [
+   "juego",
+   "nombreEs",
+   "nombreEn",
+   "anio",
+   "generos",
+   "estudios",
+   "editors",
+   "sagas",
+   "plataformas"
+  ]
+ },
+ "results": {
+  "bindings": [
+   {
+    "juego": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1000001"
+    },
+    "nombreEs": {
+     "type": "literal",
+     "value": "Juego de ejemplo uno"
+    },
+    "nombreEn": {
+     "type": "literal",
+     "value": "Sample game one"
+    },
+    "anio": {
+     "type": "literal",
+     "value": "1993"
+    },
+    "generos": {
+     "type": "literal",
+     "value": "disparos"
+    },
+    "estudios": {
+     "type": "literal",
+     "value": "Estudio A"
+    },
+    "editors": {
+     "type": "literal",
+     "value": "Editora B"
+    },
+    "sagas": {
+     "type": "literal",
+     "value": "Saga C"
+    },
+    "plataformas": {
+     "type": "literal",
+     "value": "PC|Consola D"
+    }
+   },
+   {
+    "juego": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1000002"
+    },
+    "nombreEn": {
+     "type": "literal",
+     "value": "Sample game two"
+    },
+    "anio": {
+     "type": "literal",
+     "value": "1994"
+    },
+    "generos": {
+     "type": "literal",
+     "value": "disparos"
+    },
+    "estudios": {
+     "type": "literal",
+     "value": "Estudio A"
+    },
+    "editors": {
+     "type": "literal",
+     "value": ""
+    },
+    "sagas": {
+     "type": "literal",
+     "value": ""
+    },
+    "plataformas": {
+     "type": "literal",
+     "value": "PC"
+    }
+   },
+   {
+    "juego": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1000003"
+    },
+    "nombreEs": {
+     "type": "literal",
+     "value": "Juego de ejemplo uno"
+    },
+    "anio": {
+     "type": "literal",
+     "value": "2016"
+    },
+    "generos": {
+     "type": "literal",
+     "value": ""
+    },
+    "estudios": {
+     "type": "literal",
+     "value": ""
+    },
+    "editors": {
+     "type": "literal",
+     "value": ""
+    },
+    "sagas": {
+     "type": "literal",
+     "value": ""
+    },
+    "plataformas": {
+     "type": "literal",
+     "value": ""
+    }
+   },
+   {
+    "juego": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q1000004"
+    },
+    "generos": {
+     "type": "literal",
+     "value": ""
+    },
+    "estudios": {
+     "type": "literal",
+     "value": ""
+    },
+    "editors": {
+     "type": "literal",
+     "value": ""
+    },
+    "sagas": {
+     "type": "literal",
+     "value": ""
+    },
+    "plataformas": {
+     "type": "literal",
+     "value": ""
+    }
+   }
+  ]
+ }
+}

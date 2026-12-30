@@ -1,0 +1,105 @@
+import json
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from atajo import ErrorAtajo
+from atajo.catalogo import validar
+from atajo.texto import normalizar
+
+SERVICIO = "https://query.wikidata.org/sparql"
+AGENTE = "atajo/0.1 (recomendador de juegos; armado manual de catalogo)"
+REINTENTABLES = {429, 500, 502, 503, 504}
+CAMPOS = {"genero": "P136", "estudio": "P178", "editor": "P123", "saga": "P179", "plataforma": "P400"}
+
+
+def consulta(limite, desde, enlaces=20):
+    """Consulta SPARQL de una página de videojuegos (Q7889) con artículo en `enlaces` wikis o más."""
+    etiquetas = "\n".join(
+        f"  OPTIONAL {{ ?juego wdt:{p} ?{c} . ?{c} rdfs:label ?{c}Es . FILTER(LANG(?{c}Es) = \"es\") }}\n"
+        f"  OPTIONAL {{ ?juego wdt:{p} ?{c} . ?{c} rdfs:label ?{c}En . FILTER(LANG(?{c}En) = \"en\") }}"
+        for c, p in CAMPOS.items())
+    grupos = " ".join(
+        f"(GROUP_CONCAT(DISTINCT COALESCE(?{c}Es, ?{c}En); separator=\"|\") AS ?{c}s)" for c in CAMPOS)
+    return f"""SELECT ?juego (SAMPLE(?es) AS ?nombreEs) (SAMPLE(?en) AS ?nombreEn) (MIN(YEAR(?fecha)) AS ?anio) {grupos}
+WHERE {{
+  {{ SELECT ?juego WHERE {{ ?juego wdt:P31 wd:Q7889 ; wikibase:sitelinks ?n . FILTER(?n >= {enlaces}) }}
+    ORDER BY ?juego LIMIT {limite} OFFSET {desde} }}
+  OPTIONAL {{ ?juego rdfs:label ?es . FILTER(LANG(?es) = "es") }}
+  OPTIONAL {{ ?juego rdfs:label ?en . FILTER(LANG(?en) = "en") }}
+  OPTIONAL {{ ?juego wdt:P577 ?fecha }}
+{etiquetas}
+}}
+GROUP BY ?juego
+ORDER BY ?juego"""
+
+
+def _enviar(pedido):
+    with urllib.request.urlopen(pedido, timeout=90) as respuesta:
+        return respuesta.read()
+
+
+def pedir(texto, enviar=_enviar, esperar=time.sleep, intentos=4):
+    """Manda una consulta y devuelve sus filas; reintenta si el servicio está ocupado."""
+    pedido = urllib.request.Request(
+        f"{SERVICIO}?{urllib.parse.urlencode({'query': texto, 'format': 'json'})}",
+        headers={"User-Agent": AGENTE, "Accept": "application/sparql-results+json"})
+    for intento in range(1, intentos + 1):
+        try:
+            return json.loads(enviar(pedido))["results"]["bindings"]
+        except urllib.error.HTTPError as error:
+            if error.code not in REINTENTABLES or intento == intentos:
+                raise ErrorAtajo(f"Wikidata respondió {error.code}; vuelve a intentarlo más tarde.") from error
+            pausa = error.headers.get("Retry-After", "") if error.headers else ""
+            esperar(int(pausa) if pausa.isdigit() else 10 * intento)
+        except (urllib.error.URLError, TimeoutError) as error:
+            if intento == intentos:
+                raise ErrorAtajo("No pude llegar a Wikidata; revisa la conexión a internet.") from error
+            esperar(10 * intento)
+        except (ValueError, KeyError, TypeError) as error:
+            raise ErrorAtajo("Wikidata no devolvió el JSON esperado (results.bindings).") from error
+
+
+def _valor(fila, campo):
+    return fila.get(campo, {}).get("value", "")
+
+
+def convertir(filas):
+    """Pasa las filas de Wikidata a filas del catálogo; salta las que no tienen nombre o lo repiten."""
+    juegos, nombres = [], set()
+    for fila in filas:
+        url = _valor(fila, "juego")
+        nombre = (_valor(fila, "nombreEs") or _valor(fila, "nombreEn")).strip()
+        if not url or not normalizar(nombre):
+            continue
+        anio = _valor(fila, "anio")
+        anio = int(anio) if anio.isdigit() and 1950 <= int(anio) <= 2100 else None
+        if normalizar(nombre) in nombres and anio:
+            nombre = f"{nombre} ({anio})"
+        if normalizar(nombre) in nombres:
+            continue
+        nombres.add(normalizar(nombre))
+        listas = {c: sorted(v for v in _valor(fila, f"{c}s").split("|") if v) for c in CAMPOS}
+        juegos.append({
+            "id": url.rsplit("/", 1)[-1], "juego": nombre, "anio": anio,
+            "genero": listas["genero"][0] if listas["genero"] else "", "estudio": listas["estudio"],
+            "editor": listas["editor"], "saga": listas["saga"][0] if listas["saga"] else "",
+            "plataforma": listas["plataforma"], "fuente": [url],
+        })
+    return juegos
+
+
+def traer(paginas=20, tamano=500, pausa=5, enviar=_enviar, esperar=time.sleep):
+    """Recorre las páginas hasta que una venga incompleta o se llegue a `paginas`."""
+    if min(paginas, tamano) < 1 or pausa < 0:
+        raise ErrorAtajo("«paginas» y «tamano» deben ser de 1 en adelante, y «pausa» no puede ser negativa.")
+    filas = []
+    for pagina in range(paginas):
+        if pagina:
+            esperar(pausa)
+        nuevas = pedir(consulta(tamano, pagina * tamano), enviar, esperar)
+        filas += nuevas
+        if len(nuevas) < tamano:
+            break
+    return validar(convertir(filas))
