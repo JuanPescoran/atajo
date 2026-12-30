@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import datos from '../../../datos/catalogo.json'
-import { construirGrafo, razon, recomendar } from '../nucleo/motor'
+import { aviso, construirGrafo, razon, recomendar } from '../nucleo/motor'
 import { buscar, ErrorAtajo } from '../nucleo/texto'
 
 const juegos = datos.juegos
@@ -16,16 +16,17 @@ function sugerir(textos: string[]) {
       const titulos = hallados.slice(0, 8).map((j) => j.juego)
       throw new ErrorAtajo(`«${texto}» puede ser: ${titulos.join('; ')}. Escribe el título completo.`)
     })
-    return { lista: recomendar(grafo, ids, { cuantos: 5 }), error: '' }
+    const lista = recomendar(grafo, ids, { cuantos: 5 })
+    return { lista, falta: aviso(grafo, ids, lista, 5), error: '' }
   } catch (error) {
     if (!(error instanceof ErrorAtajo)) throw error
-    return { lista: [], error: error.message }
+    return { lista: [], falta: '', error: error.message }
   }
 }
 
 export function App() {
   const [textos, setTextos] = useState(['Doom', 'Tetris', 'The Legend of Zelda'])
-  const { lista, error } = sugerir(textos)
+  const { lista, falta, error } = sugerir(textos)
 
   return (
     <main>
@@ -39,13 +40,14 @@ export function App() {
         </p>
       ))}
       {error && <p role="alert">{error}</p>}
+      {falta && <p role="status">{falta}</p>}
       <ol>
         {lista.map((sugerencia) => (
           <li key={sugerencia.id}>
             {sugerencia.juego}
             <ul>
-              {sugerencia.camino.slice(0, 3).map((paso) => (
-                <li key={`${paso.tipo}:${paso.valor}`}>{razon(paso, nombres)}</li>
+              {sugerencia.camino.map((paso) => (
+                <li key={`${paso.tipo}:${paso.valor}:${paso.con}`}>{razon(paso, nombres)}</li>
               ))}
             </ul>
           </li>

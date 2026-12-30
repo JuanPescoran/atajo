@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "atajo"
 version = "0.1.0"
-description = "Recomendador de juegos que muestra el camino de cada sugerencia"
+description = "Recomendador de juegos que muestra las razones de cada sugerencia"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

@@ -2,13 +2,56 @@ import math
 import random
 
 from atajo import ErrorAtajo
-from atajo.nucleo import BETA, construir_grafo, ordenar, pagerank, recomendar
+from atajo.nucleo import construir_grafo, ordenar, recomendar, validar_elegidos
 
 SEMILLA = 2026
-BETAS = (0.0, 0.25, 0.5, 0.75, 1.0)
-METODOS = ("atajo", "popularidad", "vecinos", "azar")
+ALFA = 0.85
+TOLERANCIA = 1e-12
+MAX_VUELTAS = 1000
+METODOS = ("atajo", "popularidad", "pagerank", "azar")
 METRICAS = ("recall", "ndcg")
 ESCENARIOS = {"con_sesgo": 1.0, "sin_sesgo": 0.0}
+
+
+def _numero(valor):
+    return type(valor) in (int, float) and math.isfinite(valor)
+
+
+def pagerank(vecinos, semilla, alfa=ALFA, max_vueltas=MAX_VUELTAS):
+    """PageRank personalizado por iteración: p = (1−α)·s + α·Pᵀp. Lo que llega a un nodo sin salida vuelve a s."""
+    if not _numero(alfa) or not 0 <= alfa < 1:
+        raise ErrorAtajo(f"«alfa» debe ser un número desde 0 y menor que 1; llegó {alfa!r}.")
+    if len(semilla) != len(vecinos) or not all(_numero(s) and s >= 0 for s in semilla) or abs(sum(semilla) - 1) > 1e-9:
+        raise ErrorAtajo("La semilla debe tener un valor no negativo por nodo y sumar 1.")
+    grado = [sum(w for _, w in v) for v in vecinos]
+    p = list(semilla)
+    for _ in range(max_vueltas):
+        nuevo = [0.0] * len(p)
+        perdida = 0.0
+        for i, salidas in enumerate(vecinos):
+            if not grado[i]:
+                perdida += p[i]
+                continue
+            parte = p[i] / grado[i]
+            for j, peso in salidas:
+                nuevo[j] += parte * peso
+        nuevo = [(1 - alfa) * s + alfa * (llega + perdida * s) for s, llega in zip(semilla, nuevo)]
+        cambio = sum(abs(a - b) for a, b in zip(nuevo, p))
+        p = nuevo
+        if cambio < TOLERANCIA:
+            return p
+    raise ErrorAtajo(f"El cálculo no convergió en {max_vueltas} vueltas; usa un «alfa» más bajo.")
+
+
+def por_pagerank(grafo, dados, cuantos):
+    """Ids ordenados por PageRank personalizado, con la misma regla de saga que el producto."""
+    validar_elegidos(grafo, dados)
+    semilla = [0.0] * len(grafo["vecinos"])
+    for e in dados:
+        semilla[grafo["posicion"][e]] = 1 / len(dados)
+    p = pagerank(grafo["vecinos"], semilla)
+    puntos = {i: p[i] for i, j in enumerate(grafo["juegos"]) if p[i] > 0 and j["id"] not in dados}
+    return [grafo["juegos"][i]["id"] for i in ordenar(grafo, puntos, cuantos)]
 
 
 def dcg(ganancias):
@@ -67,24 +110,6 @@ def _casos(grafo, semilla, usuarios, por_usuario, ocultos, exponente):
     return azar, popular, gustos, casos
 
 
-def _coseno(grafo):
-    vectores = []
-    for i in range(len(grafo["juegos"])):
-        norma = math.sqrt(sum(w * w for _, w in grafo["vecinos"][i]))
-        vectores.append({a: w / norma for a, w in grafo["vecinos"][i]})
-
-    def sugerir(dados):
-        base = {}
-        for e in dados:
-            for a, w in vectores[grafo["posicion"][e]].items():
-                base[a] = base.get(a, 0.0) + w
-        puntos = {j["id"]: sum(w * base.get(a, 0.0) for a, w in vectores[i].items())
-                  for i, j in enumerate(grafo["juegos"]) if j["id"] not in dados}
-        return sorted(puntos, key=lambda id: (-math.floor(puntos[id] * 1e12 + 0.5), id))
-
-    return sugerir
-
-
 def intervalo(valores, azar, remuestras):
     """Media e intervalo del 95 % por remuestreo de usuarios."""
     n = len(valores)
@@ -93,19 +118,62 @@ def intervalo(valores, azar, remuestras):
             "alto": round(medias[int(0.975 * remuestras) - 1], 4)}
 
 
-def afinar(grafo, semilla, usuarios, por_usuario=8, ocultos=3, k=10, exponente=1.0):
-    """NDCG@k de cada β con usuarios de validación, distintos de los de la medición."""
-    *_, casos = _casos(grafo, semilla, usuarios, por_usuario, ocultos, exponente)
-    sumas = dict.fromkeys(BETAS, 0.0)
-    for dados, escondidos in casos:
-        semillas = [0.0] * len(grafo["vecinos"])
-        for e in dados:
-            semillas[grafo["posicion"][e]] = 1 / len(dados)
-        p = pagerank(grafo["vecinos"], semillas)
-        for beta in BETAS:
-            lista = [grafo["juegos"][i]["id"] for i, _ in ordenar(grafo, p, dados, k, beta)]
-            sumas[beta] += evaluar(lista, escondidos, k)["ndcg"]
-    return [{"beta": b, "ndcg": round(s / usuarios, 4)} for b, s in sumas.items()]
+def _sin_contexto(grafo):
+    fuera = {len(grafo["juegos"]) + i for i, (tipo, _) in enumerate(grafo["claves"])
+             if tipo in ("plataforma", "decada")}
+    vecinos = [[] if n in fuera else [(j, w) for j, w in v if j not in fuera] for n, v in enumerate(grafo["vecinos"])]
+    return {**grafo, "vecinos": vecinos}
+
+
+def _rareza_al_cuadrado(grafo):
+    return {**grafo, "vecinos": [[(j, w * w) for j, w in v] for v in grafo["vecinos"]]}
+
+
+VARIANTES = {"sin plataforma ni década": _sin_contexto, "rareza al cuadrado": _rareza_al_cuadrado}
+
+
+def _sugeridos(grafo, dados, k):
+    try:
+        return [r["id"] for r in recomendar(grafo, dados, cuantos=k)]
+    except ErrorAtajo:
+        return []
+
+
+def _diferencias(propios, otros, resumen):
+    return {x: resumen([a - b for a, b in zip(propios[x], otros[x])]) for x in METRICAS}
+
+
+def _resumidor(semilla, remuestras):
+    azar = random.Random(semilla)
+    estado = azar.getstate()
+
+    def resumen(valores):
+        azar.setstate(estado)
+        return intervalo(valores, azar, remuestras)
+
+    return resumen
+
+
+def probar_variantes(grafo, semilla, usuarios, por_usuario=8, ocultos=3, k=10, remuestras=2000):
+    """Diferencia de cada variante contra el producto, en usuarios de validación distintos de los de prueba."""
+    resumen = _resumidor(semilla, remuestras)
+    salida = {nombre: {} for nombre in VARIANTES}
+    for escenario, exponente in ESCENARIOS.items():
+        *_, casos = _casos(grafo, semilla, usuarios, por_usuario, ocultos, exponente)
+        valores = {}
+        for nombre, variante in {"": lambda g: g, **VARIANTES}.items():
+            cambiado = variante(grafo)
+            filas = [evaluar(_sugeridos(cambiado, dados, k), escondidos, k) for dados, escondidos in casos]
+            valores[nombre] = {x: [f[x] for f in filas] for x in METRICAS}
+        for nombre in VARIANTES:
+            salida[nombre][escenario] = _diferencias(valores[nombre], valores[""], resumen)
+    return [{"nombre": nombre, "mejora": mejora(datos), "escenarios": datos} for nombre, datos in salida.items()]
+
+
+def mejora(escenarios):
+    """Una variante se adopta si su NDCG sube con el intervalo sobre cero en algún escenario y no baja en ninguno."""
+    ndcgs = [e["ndcg"] for e in escenarios.values()]
+    return any(d["bajo"] > 0 for d in ndcgs) and not any(d["alto"] < 0 for d in ndcgs)
 
 
 def _comparar(grafo, semilla, usuarios, entrenamiento, por_usuario, ocultos, k, remuestras, exponente):
@@ -116,36 +184,29 @@ def _comparar(grafo, semilla, usuarios, entrenamiento, por_usuario, ocultos, k, 
         for id in usuario(grafo, azar, popular, gustos, por_usuario):
             votos[id] += 1
     populares = sorted(votos, key=lambda id: (-votos[id], id))
-    vecinos = _coseno(grafo)
     resultados = {m: {x: [] for x in METRICAS} for m in METODOS}
     for dados, escondidos in casos:
         resto = [j["id"] for j in juegos if j["id"] not in dados]
         listas = {
-            "atajo": [r["id"] for r in recomendar(grafo, dados, cuantos=k)],
+            "atajo": _sugeridos(grafo, dados, k),
             "popularidad": [id for id in populares if id not in dados],
-            "vecinos": vecinos(dados),
+            "pagerank": por_pagerank(grafo, dados, k),
             "azar": sorted(resto, key=lambda _: azar.random()),
         }
         for metodo, lista in listas.items():
             for metrica, valor in evaluar(lista, escondidos, k).items():
                 resultados[metodo][metrica].append(valor)
-    remuestreo = random.Random(semilla)
-    estado = remuestreo.getstate()
-
-    def resumen(valores):
-        remuestreo.setstate(estado)
-        return intervalo(valores, remuestreo, remuestras)
+    resumen = _resumidor(semilla, remuestras)
 
     return {
         "metodos": {m: {x: resumen(v) for x, v in r.items()} for m, r in resultados.items()},
-        "diferencias": {m: {x: resumen([a - b for a, b in zip(resultados["atajo"][x], resultados[m][x])])
-                            for x in METRICAS} for m in METODOS if m != "atajo"},
+        "diferencias": {m: _diferencias(resultados["atajo"], resultados[m], resumen) for m in METODOS if m != "atajo"},
     }
 
 
 def medir(juegos, semilla=SEMILLA, usuarios=500, entrenamiento=2000, por_usuario=8, ocultos=3, k=10,
-          remuestras=2000, validacion=300):
-    """Compara atajo con popularidad, vecinos por coseno y azar, con y sin sesgo a lo popular."""
+          remuestras=2000, validacion=500):
+    """Compara atajo con popularidad, PageRank y azar, con y sin sesgo a lo popular."""
     if min(usuarios, entrenamiento, ocultos, k, remuestras, validacion) < 1 or not ocultos < por_usuario <= len(juegos):
         raise ErrorAtajo("Para medir, las cantidades deben ser positivas y 0 < ocultos < por_usuario ≤ juegos.")
     grafo = construir_grafo(juegos)
@@ -153,7 +214,7 @@ def medir(juegos, semilla=SEMILLA, usuarios=500, entrenamiento=2000, por_usuario
     return {
         "parametros": {"semilla": semilla, "usuarios": usuarios, "entrenamiento": entrenamiento,
                        "por_usuario": por_usuario, "ocultos": ocultos, "k": k, "remuestras": remuestras,
-                       "juegos": len(juegos), "beta": BETA},
+                       "juegos": len(juegos), "validacion": validacion},
         "escenarios": {nombre: _comparar(*comunes, exponente) for nombre, exponente in ESCENARIOS.items()},
-        "validacion_beta": afinar(grafo, semilla + 1, validacion, por_usuario, ocultos, k),
+        "variantes": probar_variantes(grafo, semilla + 1, validacion, por_usuario, ocultos, k, remuestras),
     }

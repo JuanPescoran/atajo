@@ -5,7 +5,7 @@ from pathlib import Path
 
 from atajo import ErrorAtajo, armar, casos, catalogo
 from atajo.medir import ESCENARIOS, METODOS, medir
-from atajo.nucleo import BETA, construir_grafo, razon, recomendar
+from atajo.nucleo import aviso, construir_grafo, razon, recomendar
 from atajo.texto import buscar
 from atajo.traer import traer
 
@@ -41,11 +41,17 @@ def _recomendar(args):
     elegidos = [elegir(juegos, n, preguntar)["id"] for n in args.juegos]
     nombres = {j["id"]: j["juego"] for j in juegos}
     print("Partes de: " + ", ".join(nombres[e] for e in elegidos))
-    lista = recomendar(construir_grafo(juegos), elegidos, cuantos=args.cuantos, beta=args.beta)
+    grafo = construir_grafo(juegos)
+    lista = recomendar(grafo, elegidos, cuantos=args.cuantos)
     for n, sugerido in enumerate(lista, 1):
         print(f"\n{n}. {sugerido['juego']}")
         for fila in sugerido["camino"][:3]:
             print(f"   {razon(fila, nombres)}")
+        resto = len(sugerido["camino"]) - 3
+        if resto > 0:
+            print(f"   y {resto} razones más: {sum(f['aporte'] for f in sugerido['camino'][3:]):.1f} %".replace(".", ","))
+    if falta := aviso(grafo, elegidos, lista, args.cuantos):
+        print(f"\n{falta}")
 
 
 def tabla(medicion):
@@ -59,6 +65,14 @@ def tabla(medicion):
                       for d in (datos[metodo]["recall"], datos[metodo]["ndcg"])]
             lineas.append(f"| {metodo} | {celdas[0]} | {celdas[1]} |")
         lineas.append("")
+    lineas += ["**Variantes en validación (diferencia de NDCG@10 contra el producto)**", "",
+               "| Variante | Con sesgo | Sin sesgo | ¿Se adoptó? |", "|---|---|---|---|"]
+    for variante in medicion["variantes"]:
+        celdas = [f"{d['media']:+.3f} ({d['bajo']:+.3f} a {d['alto']:+.3f})"
+                  for d in (variante["escenarios"][e]["ndcg"] for e in ESCENARIOS)]
+        adoptada = "sí" if variante["mejora"] else "no"
+        lineas.append(f"| {variante['nombre']} | {celdas[0]} | {celdas[1]} | {adoptada} |")
+    lineas.append("")
     return "\n".join(lineas)
 
 
@@ -97,7 +111,6 @@ def _argumentos(argv):
     orden = ordenes.add_parser("recomendar", help="sugiere juegos a partir de 3 a 5 que te gustaron")
     orden.add_argument("juegos", nargs="+")
     orden.add_argument("--cuantos", type=int, default=5)
-    orden.add_argument("--beta", type=float, default=BETA)
     orden.add_argument("--catalogo", type=Path, default=catalogo.RUTA)
     orden.set_defaults(hacer=_recomendar)
     orden = ordenes.add_parser("medir", help="repite la evaluación")

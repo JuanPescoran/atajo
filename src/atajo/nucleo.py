@@ -2,12 +2,6 @@ import math
 
 from atajo import ErrorAtajo
 
-ALFA = 0.85
-BETA = 0.5
-TOLERANCIA = 1e-12
-MAX_VUELTAS = 1000
-
-
 def atributos(juego):
     """Atributos de un juego como pares (tipo, valor), sin repetir."""
     pares = [("saga", juego["saga"]), ("genero", juego["genero"])]
@@ -34,42 +28,12 @@ def construir_grafo(juegos):
             peso = math.log(1 + conectados / cuentas[claves[a - len(juegos)]])
             vecinos[i].append((a, peso))
             vecinos[a].append((i, peso))
-    grado = [sum(w for _, w in v) for v in vecinos]
-    return {"juegos": juegos, "claves": claves, "vecinos": vecinos, "grado": grado,
+    return {"juegos": juegos, "claves": claves, "vecinos": vecinos,
             "posicion": {j["id"]: i for i, j in enumerate(juegos)}}
 
 
-def _numero(valor):
-    return type(valor) in (int, float) and math.isfinite(valor)
-
-
-def pagerank(vecinos, semilla, alfa=ALFA, max_vueltas=MAX_VUELTAS):
-    """PageRank personalizado por iteración: p = (1−α)·s + α·Pᵀp. Lo que llega a un nodo sin salida vuelve a s."""
-    if not _numero(alfa) or not 0 <= alfa < 1:
-        raise ErrorAtajo(f"«alfa» debe ser un número desde 0 y menor que 1; llegó {alfa!r}.")
-    if len(semilla) != len(vecinos) or not all(_numero(s) and s >= 0 for s in semilla) or abs(sum(semilla) - 1) > 1e-9:
-        raise ErrorAtajo("La semilla debe tener un valor no negativo por nodo y sumar 1.")
-    grado = [sum(w for _, w in v) for v in vecinos]
-    p = list(semilla)
-    for _ in range(max_vueltas):
-        nuevo = [0.0] * len(p)
-        perdida = 0.0
-        for i, salidas in enumerate(vecinos):
-            if not grado[i]:
-                perdida += p[i]
-                continue
-            parte = p[i] / grado[i]
-            for j, peso in salidas:
-                nuevo[j] += parte * peso
-        nuevo = [(1 - alfa) * s + alfa * (llega + perdida * s) for s, llega in zip(semilla, nuevo)]
-        cambio = sum(abs(a - b) for a, b in zip(nuevo, p))
-        p = nuevo
-        if cambio < TOLERANCIA:
-            return p
-    raise ErrorAtajo(f"El cálculo no convergió en {max_vueltas} vueltas; usa un «alfa» más bajo.")
-
-
-def _semilla(grafo, elegidos):
+def validar_elegidos(grafo, elegidos):
+    """Comprueba que sea una lista de ids del catálogo, sin repetidos."""
     if not isinstance(elegidos, (list, tuple)) or not elegidos:
         raise ErrorAtajo("Elige al menos un juego.")
     for e in elegidos:
@@ -77,34 +41,33 @@ def _semilla(grafo, elegidos):
             raise ErrorAtajo(f"No hay ningún juego con id {e!r} en el catálogo; búscalo por nombre.")
     if len(set(elegidos)) != len(elegidos):
         raise ErrorAtajo("Hay un juego repetido; escribe cada uno una sola vez.")
-    semilla = [0.0] * len(grafo["vecinos"])
+
+
+def _vector(grafo, i):
+    norma = math.sqrt(sum(w * w for _, w in grafo["vecinos"][i]))
+    return {a: w / norma for a, w in grafo["vecinos"][i]}
+
+
+def puntuar(grafo, elegidos):
+    """Términos del coseno: por cada candidato, (juego elegido, atributo, valor). Su suma es el puntaje."""
+    validar_elegidos(grafo, elegidos)
+    dados = {grafo["posicion"][e] for e in elegidos}
+    vectores, terminos = {}, {}
     for e in elegidos:
-        semilla[grafo["posicion"][e]] = 1 / len(elegidos)
-    return semilla
+        for a, x in _vector(grafo, grafo["posicion"][e]).items():
+            for j, _ in grafo["vecinos"][a]:
+                if j not in dados:
+                    if j not in vectores:
+                        vectores[j] = _vector(grafo, j)
+                    terminos.setdefault(j, []).append((e, a, x * vectores[j][a]))
+    return terminos
 
 
-def _camino(grafo, p, i, elegidos):
-    flujos = [(a, p[a] / grafo["grado"][a] * peso) for a, peso in grafo["vecinos"][i]]
-    total = sum(f for _, f in flujos)
-    propios = {e: {a for a, _ in grafo["vecinos"][grafo["posicion"][e]]} for e in elegidos}
-    filas = []
-    for a, flujo in flujos:
-        tipo, valor = grafo["claves"][a - len(grafo["juegos"])]
-        filas.append({"tipo": tipo, "valor": valor, "aporte": 100 * flujo / total,
-                      "con": [e for e in elegidos if a in propios[e]]})
-    return sorted(filas, key=lambda f: (-math.floor(f["aporte"] * 1e9 + 0.5), f"{f['tipo']}:{f['valor']}"))
-
-
-def ordenar(grafo, p, elegidos, cuantos, beta=BETA):
-    """Ordena los juegos alcanzados por p/grado^β, sin los elegidos y sin dos de la misma saga seguidos."""
-    if not _numero(beta) or beta < 0:
-        raise ErrorAtajo(f"«beta» debe ser un número de 0 en adelante; llegó {beta!r}.")
+def ordenar(grafo, puntos, cuantos):
+    """Ordena de mayor a menor puntaje, empata por id y no pone dos de la misma saga seguidos."""
     if type(cuantos) is not int or cuantos < 1:
         raise ErrorAtajo(f"«cuantos» debe ser un entero de 1 en adelante; llegó {cuantos!r}.")
     juegos = grafo["juegos"]
-    dados = set(elegidos)
-    puntos = {i: p[i] / grafo["grado"][i] ** beta for i, j in enumerate(juegos) if p[i] > 0 and j["id"] not in dados
-              and grafo["grado"][i] > 0}
     quedan = sorted(puntos, key=lambda i: (-math.floor(puntos[i] * 1e12 + 0.5), juegos[i]["id"]))
     elegidas, saga = [], ""
     while quedan and len(elegidas) < cuantos:
@@ -113,18 +76,39 @@ def ordenar(grafo, p, elegidos, cuantos, beta=BETA):
             break
         quedan.remove(siguiente)
         saga = juegos[siguiente]["saga"]
-        elegidas.append((siguiente, puntos[siguiente]))
+        elegidas.append(siguiente)
     return elegidas
 
 
-def recomendar(grafo, elegidos, cuantos=10, alfa=ALFA, beta=BETA):
-    """Sugiere juegos a partir de los ids elegidos, cada uno con el camino por el que le llegó la masa."""
-    p = pagerank(grafo["vecinos"], _semilla(grafo, elegidos), alfa)
-    lista = [{"id": grafo["juegos"][i]["id"], "juego": grafo["juegos"][i]["juego"], "puntaje": puntaje,
-              "camino": _camino(grafo, p, i, elegidos)} for i, puntaje in ordenar(grafo, p, elegidos, cuantos, beta)]
-    if not lista and not any(grafo["vecinos"][grafo["posicion"][e]] for e in elegidos):
-        raise ErrorAtajo("Ninguno de tus juegos comparte datos con otro; elige otros.")
+def _camino(grafo, terminos, puntaje, elegidos):
+    filas = []
+    for e, a, valor in terminos:
+        tipo, nombre = grafo["claves"][a - len(grafo["juegos"])]
+        filas.append({"tipo": tipo, "valor": nombre, "con": e, "aporte": 100 * valor / puntaje})
+    return sorted(filas, key=lambda f: (-math.floor(f["aporte"] * 1e9 + 0.5), f"{f['tipo']}:{f['valor']}",
+                                        elegidos.index(f["con"])))
+
+
+def recomendar(grafo, elegidos, cuantos=10):
+    """Sugiere los juegos más parecidos (coseno sobre atributos) que comparten algo con los elegidos."""
+    terminos = puntuar(grafo, elegidos)
+    puntos = {i: sum(t[2] for t in filas) for i, filas in terminos.items()}
+    lista = [{"id": grafo["juegos"][i]["id"], "juego": grafo["juegos"][i]["juego"], "puntaje": puntos[i],
+              "camino": _camino(grafo, terminos[i], puntos[i], elegidos)} for i in ordenar(grafo, puntos, cuantos)]
+    if not lista:
+        raise ErrorAtajo("Ningún otro juego comparte algo con los tuyos; elige otros.")
     return lista
+
+
+def aviso(grafo, elegidos, lista, cuantos):
+    """Explica por qué salieron menos juegos de los pedidos; vacío si salieron todos."""
+    if len(lista) >= cuantos:
+        return ""
+    if len(puntuar(grafo, elegidos)) > len(lista):
+        porque = "los demás que comparten algo son de la misma saga que el último"
+    else:
+        porque = "ningún otro comparte algo con los tuyos"
+    return f"Salen {len(lista)} de {cuantos}: {porque}."
 
 
 ETIQUETAS = {"saga": "saga", "genero": "género", "empresa": "estudio o editor", "plataforma": "plataforma",
@@ -133,7 +117,5 @@ ETIQUETAS = {"saga": "saga", "genero": "género", "empresa": "estudio o editor",
 
 def razon(fila, nombres):
     """Una línea en español para un paso del camino."""
-    quien = " y ".join(nombres[e] for e in fila["con"])
-    origen = f"lo compartes con {quien}" if quien else "llega por un camino más largo"
     porcentaje = f"{fila['aporte']:.1f}".replace(".", ",")
-    return f"{ETIQUETAS[fila['tipo']]} {fila['valor']}: {porcentaje} % ({origen})"
+    return f"{ETIQUETAS[fila['tipo']]} {fila['valor']}: {porcentaje} % (lo compartes con {nombres[fila['con']]})"

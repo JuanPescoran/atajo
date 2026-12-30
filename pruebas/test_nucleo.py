@@ -4,7 +4,7 @@ import pytest
 
 from atajo import ErrorAtajo
 from atajo.catalogo import leer
-from atajo.nucleo import construir_grafo, pagerank, razon, recomendar
+from atajo.nucleo import aviso, construir_grafo, razon, recomendar
 
 JUEGOS = leer()
 GRAFO = construir_grafo(JUEGOS)
@@ -16,24 +16,7 @@ def juego(id, saga="", genero="", anio=None):
             "plataforma": [], "fuente": ["x"]}
 
 
-def test_dos_nodos_unidos():
-    p = pagerank([[(1, 1.0)], [(0, 1.0)]], [1.0, 0.0])
-    assert p == pytest.approx([0.540541, 0.459459], abs=1e-6)
-
-
-def test_la_masa_suma_uno_tambien_con_nodos_sin_salida():
-    p = pagerank([[(1, 2.0)], [(0, 2.0)], []], [0.5, 0.0, 0.5])
-    assert sum(p) == pytest.approx(1, abs=1e-12)
-    assert pagerank([[]], [1.0]) == pytest.approx([1.0])
-
-
-def test_no_converger_es_error():
-    with pytest.raises(ErrorAtajo, match="convergió"):
-        pagerank([[(1, 1.0)], [(0, 1.0)]], [1.0, 0.0], max_vueltas=3)
-
-
 @pytest.mark.parametrize("cambio,dato", [
-    ({"alfa": 1}, "alfa"), ({"alfa": math.nan}, "alfa"), ({"beta": -1}, "beta"), ({"beta": math.inf}, "beta"),
     ({"cuantos": 0}, "cuantos"), ({"cuantos": 2.5}, "cuantos"), ({"elegidos": []}, "al menos"),
     ({"elegidos": ["no"]}, "'no'"), ({"elegidos": ["doom", "doom"]}, "repetido"), ({"elegidos": "doom"}, "al menos"),
 ])
@@ -51,13 +34,31 @@ def test_no_repite_lo_dado_ni_sagas_seguidas_y_es_repetible():
     assert lista == recomendar(GRAFO, GUSTOS, cuantos=50)
 
 
-def test_el_camino_explica_toda_la_masa():
-    primero = recomendar(GRAFO, GUSTOS)[0]
-    assert sum(f["aporte"] for f in primero["camino"]) == pytest.approx(100)
-    assert any(f["con"] for f in primero["camino"])
-    propios = {(f["tipo"], f["valor"]) for f in primero["camino"]}
-    assert propios <= set(GRAFO["claves"])
-    assert "%" in razon(primero["camino"][0], {g: g for g in GUSTOS})
+def test_las_razones_son_los_terminos_del_coseno():
+    grafo = construir_grafo([juego("a", saga="s", genero="g"), juego("b", saga="s", genero="g"),
+                             juego("c", genero="g"), juego("d", genero="g")])
+    primero = recomendar(grafo, ["a", "c"])[0]
+    raro, comun = math.log(1 + 4 / 2), math.log(1 + 4 / 4)
+    norma = math.hypot(raro, comun)
+    esperado = {("saga", "a"): raro * raro / norma ** 2, ("genero", "a"): comun * comun / norma ** 2,
+                ("genero", "c"): comun / norma}
+    total = sum(esperado.values())
+    assert primero["puntaje"] == pytest.approx(total)
+    assert {(f["tipo"], f["con"]): f["aporte"] for f in primero["camino"]} == pytest.approx(
+        {k: 100 * v / total for k, v in esperado.items()})
+    assert razon(primero["camino"][0], {"a": "A", "c": "C"}).startswith("saga s: ")
+
+
+def test_solo_sugiere_lo_que_comparte_y_avisa_si_faltan():
+    lista = recomendar(GRAFO, ["adventure"], cuantos=200)
+    assert 0 < len(lista) < 200
+    assert all(r["camino"] and sum(f["aporte"] for f in r["camino"]) == pytest.approx(100) for r in lista)
+    assert f"Salen {len(lista)} de 200" in aviso(GRAFO, ["adventure"], lista, 200)
+    assert aviso(GRAFO, GUSTOS, recomendar(GRAFO, GUSTOS), 10) == ""
+    saga = construir_grafo([juego("a", saga="s"), juego("b", saga="s"), juego("c", saga="s")])
+    corta = recomendar(saga, ["a"])
+    assert [r["id"] for r in corta] == ["b"]
+    assert "misma saga" in aviso(saga, ["a"], corta, 10)
 
 
 def test_agregar_un_juego_sin_nada_en_comun_no_cambia_nada():

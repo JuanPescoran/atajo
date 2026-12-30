@@ -10,8 +10,8 @@ Autonomía: 1
 - Web, dentro de `web/`: `npm ci`, `npm run tipos`, `npm run pruebas`, `npm run compilar`
 
 ## Mapa
-- `src/atajo/nucleo.py` grafo, PageRank y camino; `web/src/nucleo/` es su copia en TypeScript.
-- `src/atajo/medir.py` evaluación; `traer.py` Wikidata; `armar.py` arma el catálogo.
+- `src/atajo/nucleo.py` coseno por atributos y razones; `web/src/nucleo/` es su copia en TypeScript.
+- `src/atajo/medir.py` evaluación y PageRank comparado; `traer.py` Wikidata; `armar.py` arma el catálogo.
 - `datos/` catálogo, tablas copiadas y medición publicada.
 - `web/src/pantalla/` la página.
 

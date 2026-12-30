@@ -34,74 +34,73 @@ Otras órdenes: `atajo medir` repite la evaluación, `atajo armar` rehace el cat
 
 ## El cálculo del corazón
 
-Cada juego se une a sus atributos (saga, género, estudio o editor, plataforma y década). Solo cuentan los atributos que comparten dos juegos o más. Una unión pesa `ln(1 + N/n_a)`: `N` es la cantidad de juegos con alguna unión y `n_a` cuántos tienen ese atributo.
+Atajo empezó con PageRank personalizado sobre un grafo de juegos y atributos.
+Al medirlo, un coseno entre atributos, mucho más simple, le ganaba con usuarios sin gustos populares y no se distinguía con los otros.
+Ganó lo simple: hoy recomienda el coseno, y PageRank queda solo en la evaluación, como comparación.
 
-Con los 223 juegos del catálogo, Doom queda así:
+Cada juego es la lista de sus atributos (saga, género, estudio o editor, plataforma y década) que comparte con al menos otro juego. Cada atributo pesa `ln(1 + N/n_a)`: `N` es la cantidad de juegos con algún atributo compartido y `n_a` cuántos tienen ese. Lo raro pesa más que lo común.
 
-| Atributo | Juegos que lo tienen | Peso |
-|---|---|---|
-| saga Doom | 2 | 4,723 |
-| estudio id Software | 2 | 4,723 |
-| género Disparos en primera persona | 14 | 2,829 |
-| década de 1990 | 56 | 1,606 |
-| plataforma PC | 70 | 1,432 |
+Doom y Doom II tienen los mismos atributos:
 
-Lo raro pesa más que lo común. Sobre ese grafo corre un PageRank personalizado, `p = (1−α)·s + α·Pᵀp` con α = 0,85, donde `s` reparte la masa entre tus juegos. Con solo dos nodos unidos y la semilla en A:
+| Atributo | Juegos que lo tienen | Peso | Peso al cuadrado | Aporte |
+|---|---|---|---|---|
+| saga Doom | 2 | 4,723 | 22,31 | 39,0 % |
+| estudio id Software | 2 | 4,723 | 22,31 | 39,0 % |
+| género Disparos en primera persona | 14 | 2,829 | 8,00 | 14,0 % |
+| década de 1990 | 56 | 1,606 | 2,58 | 4,5 % |
+| plataforma PC | 70 | 1,432 | 2,05 | 3,6 % |
 
-- `p_A = 0,15 + 0,85 · p_B`
-- `p_B = 0,85 · p_A`
-- de ahí `p_A = 0,15 / (1 − 0,7225) = 0,540541` y `p_B = 0,459459`
+El coseno entre dos juegos es la suma de `peso²` de lo que comparten, dividida entre el largo de cada uno (la raíz de la suma de sus `peso²`). Aquí los dos largos son la raíz de 57,25, así que el coseno es 57,25 / 57,25 = 1.
 
-El puntaje de un juego es `p / grado^β`, con β = 0,5 y `grado` igual a la suma de sus pesos. No salen los juegos que diste ni dos de la misma saga seguidos; los empates se resuelven por identificador.
+El puntaje de un candidato es la suma de su coseno con cada uno de tus juegos. Cada término de esa suma es un atributo compartido con un juego tuyo, y su parte del total es el porcentaje que ves: **las razones son el cálculo mismo y suman 100**.
 
-**El camino** reparte entre los atributos del juego sugerido la masa que le llegó por cada uno; los porcentajes suman 100. Al partir de Doom, Tetris y The Legend of Zelda, el primer sugerido es Doom II: 46,5 % por el estudio id Software, 46,5 % por la saga Doom y 5,1 % por el género. Si un atributo no lo tiene ninguno de tus juegos, se dice que llegó por un camino más largo.
+- No salen los juegos que diste ni dos de la misma saga seguidos; los empates se resuelven por identificador.
+- Un juego que no comparte nada con los tuyos no se sugiere. Si salen menos de los pedidos, Atajo lo dice y explica por qué.
 
 ## Cómo se comprobó
 
-- Dos nodos: el resultado coincide con la cuenta de arriba.
+- PageRank con dos nodos unidos y α = 0,85 da 0,540541 y 0,459459, como la cuenta a mano.
 - NDCG: coincide con los tres ejemplos de [scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.ndcg_score.html) (0,696, 0,494 y 0,352).
-- La masa suma 1, repetir da lo mismo y agregar un juego sin nada en común no cambia ni el orden ni los puntajes.
+- El puntaje y los porcentajes coinciden con el coseno calculado a mano en un catálogo de cuatro juegos.
+- En PageRank la masa suma 1. En el producto, repetir da lo mismo y agregar un juego sin nada en común no cambia ni el orden ni los puntajes.
 - TypeScript repite los puntajes y caminos de Python con tolerancia 1e-9.
 
 ### Medición
 
-500 usuarios sintéticos con semilla 2026. Cada uno tiene dos gustos (atributos) y 8 juegos; se ocultan 3 y se intenta recuperarlos entre los 223 del catálogo. «Popularidad» cuenta los juegos de 2000 usuarios aparte; «vecinos» es el coseno entre atributos. Entre paréntesis va el intervalo del 95 % por remuestreo de usuarios.
+500 usuarios sintéticos con semilla 2026. Cada uno tiene dos gustos (atributos) y 8 juegos; se ocultan 3 y se intenta recuperarlos entre los 223 del catálogo. «Popularidad» cuenta los juegos de 2000 usuarios aparte; «pagerank» usa la misma regla de saga que el producto. Entre paréntesis va el intervalo del 95 % por remuestreo de usuarios.
 
 **Con sesgo a lo popular**
 
 | Método | Recall@10 | NDCG@10 |
 |---|---|---|
-| atajo | 0.071 (0.058 a 0.084) | 0.041 (0.033 a 0.050) |
+| atajo | 0.067 (0.055 a 0.081) | 0.045 (0.036 a 0.054) |
 | popularidad | 0.405 (0.381 a 0.430) | 0.357 (0.334 a 0.383) |
-| vecinos | 0.069 (0.057 a 0.083) | 0.046 (0.037 a 0.056) |
+| pagerank | 0.077 (0.063 a 0.091) | 0.046 (0.037 a 0.055) |
 | azar | 0.059 (0.047 a 0.070) | 0.036 (0.029 a 0.045) |
 
 **Sin sesgo a lo popular**
 
 | Método | Recall@10 | NDCG@10 |
 |---|---|---|
-| atajo | 0.112 (0.096 a 0.129) | 0.076 (0.064 a 0.089) |
+| atajo | 0.129 (0.111 a 0.147) | 0.093 (0.080 a 0.108) |
 | popularidad | 0.071 (0.058 a 0.085) | 0.048 (0.038 a 0.057) |
-| vecinos | 0.130 (0.112 a 0.149) | 0.095 (0.082 a 0.110) |
+| pagerank | 0.113 (0.097 a 0.130) | 0.077 (0.065 a 0.090) |
 | azar | 0.039 (0.029 a 0.049) | 0.027 (0.020 a 0.035) |
+
+**Variantes en validación (diferencia de NDCG@10 contra el producto)**
+
+| Variante | Con sesgo | Sin sesgo | ¿Se adoptó? |
+|---|---|---|---|
+| sin plataforma ni década | -0.002 (-0.010 a +0.006) | -0.020 (-0.030 a -0.010) | no |
+| rareza al cuadrado | -0.002 (-0.007 a +0.002) | -0.011 (-0.018 a -0.005) | no |
 
 Qué dicen:
 
-- **Con sesgo a lo popular, Atajo pierde contra popularidad** (Recall@10 0.335 menos) y no se distingue de vecinos ni del azar: el intervalo de la diferencia incluye el cero.
-- Sin ese sesgo, Atajo le gana a popularidad y al azar, **pero pierde contra vecinos por coseno**, que es más simple.
+- **Cuando los usuarios son de gustos populares, Atajo pierde contra recomendar lo popular** (Recall@10 0.338 menos). Tampoco se distingue ahí de PageRank ni del azar: los intervalos de esas diferencias incluyen el cero.
+- Sin ese sesgo, Atajo le gana a popularidad, a PageRank y al azar.
 - Atajo no usa ninguna señal de popularidad: no tiene datos de quién jugó qué.
 
-β se miró con otros 300 usuarios (semilla 2027, con sesgo):
-
-| β | NDCG@10 |
-|---|---|
-| 0,0 | 0.0595 |
-| 0,25 | 0.0593 |
-| 0,5 | 0.0590 |
-| 0,75 | 0.0578 |
-| 1,0 | 0.0556 |
-
-β = 0 sale apenas más alto. Se dejó 0,5 a propósito, para frenar a los juegos con muchas uniones; no es un valor óptimo demostrado.
+Las dos variantes del coseno se probaron con otros 500 usuarios (semilla 2027). Una se adoptaba solo si su NDCG@10 subía con el intervalo entero sobre cero en algún escenario y no bajaba en ninguno. Ninguna lo logró: quitar plataforma y década, o elevar el peso al cuadrado, empeora sin sesgo.
 
 ### Datos
 
@@ -109,7 +108,8 @@ Qué dicen:
 
 ## Límites
 
-- Los usuarios sintéticos prueban que el algoritmo recupera lo sembrado, no que a una persona le guste. Además, sus gustos se siembran sobre los mismos atributos que usa el algoritmo, lo que favorece a Atajo y a vecinos.
+- **La medición de prueba no está intacta:** el cambio de PageRank al coseno se decidió mirando esos mismos usuarios, así que la ventaja sobre PageRank puede estar algo inflada.
+- Los usuarios sintéticos prueban que el algoritmo recupera lo sembrado, no que a una persona le guste. Además, sus gustos se siembran sobre los mismos atributos que usa el algoritmo, lo que favorece a Atajo y a PageRank.
 - **Las filas del catálogo no se cotejaron a mano contra la página.** Las copió una herramienta automática de lectura web, que puede equivocarse.
 - El catálogo es una selección pequeña: no están todas las filas de la lista de los mejores. De 1980 a 1996 se tomaron las primeras seis de cada año y unas pocas más; de 1997 en adelante, hasta cuatro por año.
 - Los juegos que solo vienen de la lista de ventas no tienen género. Las plataformas que la página llama «Multi-platform» quedan vacías.
