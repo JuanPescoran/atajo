@@ -67,7 +67,8 @@ def test_la_consulta_pide_el_nombre_en_espanol_o_en_ingles_valor_por_valor():
                 "wikibase": "http://wikiba.se/ontology#", "rdfs": "http://www.w3.org/2000/01/rdf-schema#"}
     cabecera = "".join(f"@prefix {p}: <{u}> .\n" for p, u in prefijos.items())
     grafo = rdflib.Graph().parse(data=cabecera + """
-        wd:Q1 wdt:P31 wd:Q7889 ; wikibase:sitelinks 30 ; rdfs:label "Uno"@es ; wdt:P400 wd:P1, wd:P2, wd:P3 .
+        wd:Q1 wdt:P31 wd:Q7889 ; wikibase:sitelinks 30 ; rdfs:label "Uno"@es, "One"@en ; wdt:P400 wd:P1, wd:P2, wd:P3 ;
+            wdt:P577 "1990-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
         wd:P1 rdfs:label "computadora personal"@es, "personal computer"@en .
         wd:P2 rdfs:label "PlayStation 2"@en .
         wd:P3 rdfs:label "Wii"@en .
