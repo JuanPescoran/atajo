@@ -8,6 +8,7 @@ from atajo.catalogo import RUTA, validar
 from atajo.texto import normalizar
 
 CRUDO = RUTA.parent / "crudo"
+SAGAS_DE_TITULO = ("BioShock", "Burnout", "Donkey Kong", "Pac-Man")
 URL_MEJORES = "https://en.wikipedia.org/wiki/List_of_video_games_considered_the_best"
 URL_VENDIDOS = "https://en.wikipedia.org/wiki/List_of_best-selling_video_games"
 MISMO_JUEGO = {"mario kart 8 deluxe": "mario kart 8", "pokemon red blue yellow": "pokemon red and blue"}
@@ -58,7 +59,7 @@ def _base(titulo):
 
 
 def _poner_sagas(juegos):
-    sagas = sorted({j["saga"] for j in juegos if j["saga"]})
+    sagas = sorted({j["saga"] for j in juegos if j["saga"]} | set(SAGAS_DE_TITULO))
     for juego in (j for j in juegos if not j["saga"] and not j.pop("_en_tabla", False)):
         nombre = f" {normalizar(juego['juego'])} "
         calzan = [(nombre.index(f" {normalizar(s)} ") + len(normalizar(s)), len(s), s)

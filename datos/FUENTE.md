@@ -10,7 +10,7 @@ Contenido de Wikipedia bajo CC BY-SA 4.0 (https://creativecommons.org/licenses/b
 - géneros traducidos al español;
 - se juntaron las filas del mismo juego de las dos listas;
 - se unificaron «2K Games», «Namco Bandai» y «Warner Bros. Games», y se quitaron «Various» y «Multi-platform»;
-- sagas que la tabla de ventas no trae, deducidas del título.
+- sagas que la tabla de ventas no trae, deducidas del título; BioShock, Burnout, Donkey Kong y Pac-Man se nombraron a mano porque sus títulos las comparten.
 
 ## Pendiente: cotejar 15 filas
 

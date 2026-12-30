@@ -83,3 +83,12 @@ def test_el_catalogo_exige_el_anio_en_los_dos_homonimos():
     with pytest.raises(ErrorAtajo, match="año entre paréntesis"):
         validar([dict(BUENA), otro])
     assert validar([{**BUENA, "juego": "Doom (1993)"}, otro])
+
+
+@pytest.mark.parametrize("saga,ids", [
+    ("BioShock", ["bioshock", "bioshock-infinite"]), ("Burnout", ["burnout-3-takedown", "burnout-paradise"]),
+    ("Donkey Kong", ["donkey-kong", "donkey-kong-country"]), ("Pac-Man", ["pac-man", "ms-pac-man"]),
+])
+def test_sagas_evidentes_por_titulo(saga, ids):
+    por_id = {j["id"]: j for j in leer()}
+    assert [por_id[i]["saga"] for i in ids] == [saga, saga]
