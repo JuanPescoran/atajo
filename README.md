@@ -1,6 +1,6 @@
 # Atajo
 
-Escribes de 3 a 5 juegos que te gustaron y Atajo sugiere otros, mostrando por qué camino llegó a cada uno; es para quien quiere descubrir algo sin crear una cuenta ni tener historial.
+Escribes de 3 a 5 juegos que te gustaron y Atajo sugiere otros, mostrando qué comparte cada uno con los tuyos; es para quien quiere descubrir algo sin crear una cuenta ni tener historial.
 
 **Antes de usarlo:** en la medición con usuarios sintéticos que tienden a jugar lo popular, recomendar simplemente lo más popular le gana a Atajo por mucho. Los números están abajo.
 
@@ -35,7 +35,7 @@ Otras órdenes: `atajo medir` repite la evaluación, `atajo armar` rehace el cat
 ## El cálculo del corazón
 
 Atajo empezó con PageRank personalizado sobre un grafo de juegos y atributos.
-Al medirlo, un coseno entre atributos, mucho más simple, le ganaba con usuarios sin gustos populares y no se distinguía con los otros.
+Al medirlo, un coseno entre atributos, mucho más simple, le ganaba con usuarios sin gustos populares; con gustos populares no se distinguían.
 Ganó lo simple: hoy recomienda el coseno, y PageRank queda solo en la evaluación, como comparación.
 
 Cada juego es la lista de sus atributos (saga, género, estudio o editor, plataforma y década) que comparte con al menos otro juego. Cada atributo pesa `ln(1 + N/n_a)`: `N` es la cantidad de juegos con algún atributo compartido y `n_a` cuántos tienen ese. Lo raro pesa más que lo común.
