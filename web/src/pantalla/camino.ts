@@ -1,23 +1,26 @@
-import { aviso, recomendar, type Grafo, type Paso, type Sugerencia, type Tipo } from '../nucleo/motor'
+import { aviso, recomendar, type Atributo, type Grafo, type Paso, type Sugerencia, type Tipo } from '../nucleo/motor'
 import { buscar, ErrorAtajo, normalizar, type Juego } from '../nucleo/texto'
 
-export interface Estacion {
+export interface Estacion extends Atributo {
   clave: string
-  tipo: Tipo
-  valor: string
   total: number
   con: { id: string; porcentaje: number }[]
 }
 
-export const NOMBRE_TIPO: Record<Tipo, string> = {
-  saga: 'saga',
-  genero: 'género',
+const NOMBRE_TIPO: Record<Tipo, string> = {
+  etiqueta: 'etiqueta',
   empresa: 'estudio o editor',
-  plataforma: 'plataforma',
-  decada: 'década',
+  popularidad: 'es conocido',
 }
+export const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',')
 
-/** Junta los pasos de un camino por atributo compartido, de mayor a menor aporte. */
+/** Cómo se lee un atributo: de qué clase es y su valor. */
+export const leer = ({ tipo, valor }: Atributo) => ({
+  clase: NOMBRE_TIPO[tipo],
+  valor: tipo === 'popularidad' ? `${miles(Number(valor))} reseñas` : valor,
+})
+
+/** Junta los pasos de un camino por atributo compartido, de mayor a menor aporte; que sea conocido va primero. */
 export function estaciones(camino: readonly Paso[]): Estacion[] {
   const juntas = new Map<string, Estacion>()
   for (const { tipo, valor, con, porcentaje } of camino) {
@@ -27,7 +30,10 @@ export function estaciones(camino: readonly Paso[]): Estacion[] {
     estacion.total += porcentaje
     estacion.con.push({ id: con, porcentaje })
   }
-  return [...juntas.values()].sort((a, b) => b.total - a.total || a.clave.localeCompare(b.clave, 'es'))
+  const fama = (e: Estacion) => Number(e.tipo === 'popularidad')
+  return [...juntas.values()].sort(
+    (a, b) => fama(b) - fama(a) || b.total - a.total || a.clave.localeCompare(b.clave, 'es'),
+  )
 }
 
 export const porciento = (x: number) => `${x.toFixed(1)} %`
@@ -45,6 +51,7 @@ export function opciones(juegos: readonly Juego[], texto: string, maximo = 6): J
 
 export const MINIMO = 3
 export const MAXIMO = 5
+const CUANTOS = 5
 
 export interface Resultado {
   lista: Sugerencia[]
@@ -53,14 +60,14 @@ export interface Resultado {
 }
 
 /** Sugiere cinco juegos cuando ya hay al menos tres elegidos; si no, dice cuántos faltan. */
-export function calcular(grafo: Grafo, ids: readonly string[]): Resultado {
+export function calcular(grafo: Grafo, ids: readonly string[], lambda: number): Resultado {
   if (ids.length < MINIMO) {
     const n = MINIMO - ids.length
     return { lista: [], error: '', falta: `${n === 1 ? 'Falta 1 juego' : `Faltan ${n} juegos`} para encender el camino.` }
   }
   try {
-    const lista = recomendar(grafo, ids, { cuantos: 5 })
-    return { lista, falta: aviso(grafo, ids, lista, 5), error: '' }
+    const lista = recomendar(grafo, ids, lambda, CUANTOS)
+    return { lista, falta: aviso(lista, CUANTOS), error: '' }
   } catch (error) {
     if (!(error instanceof ErrorAtajo)) throw error
     return { lista: [], falta: '', error: error.message }
@@ -76,11 +83,10 @@ export function columna(lista: readonly Sugerencia[], elegido: Sugerencia, tope:
   return { visibles, resto: todas.slice(visibles.length), tenues: ajenas.slice(0, Math.max(0, tope - visibles.length)) }
 }
 
-/** Una frase sobre en cuántas semillas gana Atajo a un método, según Recall@10 y NDCG@10. */
-export function frase({ recall, ndcg }: { recall: number; ndcg: number }, total: number): string {
-  if (recall === total && ndcg === total) return `gana en ${total} de ${total}`
-  if (recall === 0 && ndcg === 0) return `pierde en ${total} de ${total}`
-  return recall === ndcg ? `gana en ${recall} de ${total}` : `gana en ${recall} de ${total} (Recall) y en ${ndcg} (NDCG)`
+/** Qué dice una diferencia entre dos métodos: solo hay ganador si el intervalo no cruza el cero. */
+export function veredicto({ bajo, alto }: { bajo: number; alto: number }): 'le gana a' | 'pierde contra' | 'empata con' {
+  if (bajo > 0) return 'le gana a'
+  return alto < 0 ? 'pierde contra' : 'empata con'
 }
 
 export interface Caja {
@@ -98,7 +104,7 @@ export const enCalma = (x: number, y: number, cajas: readonly Caja[], margen: nu
 export function notaDeCasilla(juegos: readonly Juego[], texto: string, escribiendo: boolean): string {
   if (!texto.trim()) return ''
   if (!opciones(juegos, texto).length) {
-    return `No está entre los ${juegos.length} del catálogo. Prueba su nombre en inglés.`
+    return `No está entre los ${miles(juegos.length)} del catálogo. Prueba su nombre en inglés.`
   }
   if (escribiendo) return ''
   return buscar(juegos, texto).length > 1 ? 'Hay más de uno con ese nombre: elige en la lista.' : 'Elige uno de la lista.'
