@@ -59,3 +59,9 @@ def test_traer_guarda_en_una_carpeta_nueva(tmp_path, monkeypatch, capsys):
     destino = tmp_path / "salida" / "c.json"
     assert principal(["traer", "--salida", str(destino)]) == 0
     assert len(catalogo.leer(destino)) == 3
+
+
+def test_una_sola_razon_de_mas_va_en_singular(capsys):
+    assert principal(["recomendar", "doom", "tetris", "the legend of zelda", "--cuantos", "10"]) == 0
+    salida = capsys.readouterr().out
+    assert "y 1 razón más" in salida and "y 1 razones" not in salida

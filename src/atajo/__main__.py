@@ -47,9 +47,11 @@ def _recomendar(args):
         print(f"\n{n}. {sugerido['juego']}")
         for fila in sugerido["camino"][:3]:
             print(f"   {razon(fila, nombres)}")
-        resto = len(sugerido["camino"]) - 3
-        if resto > 0:
-            print(f"   y {resto} razones más: {sum(f['aporte'] for f in sugerido['camino'][3:]):.1f} %".replace(".", ","))
+        resto = sugerido["camino"][3:]
+        if resto:
+            cuantas = "1 razón más" if len(resto) == 1 else f"{len(resto)} razones más"
+            suma = f"{sum(f['porcentaje'] for f in resto):.1f}".replace(".", ",")
+            print(f"   y {cuantas}: {suma} %")
     if falta := aviso(grafo, elegidos, lista, args.cuantos):
         print(f"\n{falta}")
 

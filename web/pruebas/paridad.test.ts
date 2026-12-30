@@ -24,6 +24,7 @@ describe('TypeScript repite a Python', () => {
       expect(sugerencia.camino.map((p) => [p.tipo, p.valor, p.con])).toEqual(
         esperada.camino.map((p) => [p.tipo, p.valor, p.con]),
       )
+      expect(sugerencia.camino.map((p) => p.porcentaje)).toEqual(esperada.camino.map((p) => p.porcentaje))
       sugerencia.camino.forEach((paso, j) => cerca(paso.aporte, esperada.camino[j]!.aporte))
     })
   })

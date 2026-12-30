@@ -44,7 +44,7 @@ describe('propiedades', () => {
   })
 
   it('escribe la razón en español', () => {
-    const paso = { tipo: 'saga' as const, valor: 'Doom', aporte: 46.54, con: 'doom' }
+    const paso = { tipo: 'saga' as const, valor: 'Doom', aporte: 46.54, porcentaje: 46.5, con: 'doom' }
     expect(razon(paso, new Map([['doom', 'Doom']]))).toBe('saga Doom: 46,5 % (lo compartes con Doom)')
   })
 })
@@ -60,5 +60,23 @@ describe('homónimos', () => {
     ['dom', []],
   ])('busca «%s»', (consulta, esperado) => {
     expect(buscar(lista, consulta).map((j) => j.juego)).toEqual(esperado)
+  })
+})
+
+describe('porcentajes', () => {
+  const estudio = Array.from({ length: 16 }, (_, n) => `e${String(n).padStart(2, '0')}`)
+  const vacio = { ...solo, anio: null, genero: '', saga: '' }
+  const iguales = construirGrafo([
+    { ...vacio, id: 'a', juego: 'a', estudio },
+    { ...vacio, id: 'b', juego: 'b', estudio },
+  ])
+
+  it('redondea como Python y suma 100', () => {
+    const camino = recomendar(iguales, ['a'])[0]!.camino
+    expect(camino.map((p) => p.porcentaje)).toEqual([...Array(8).fill(6.3), ...Array(8).fill(6.2)])
+    expect(razon(camino[0]!, new Map([['a', 'A']]))).toBe('estudio o editor e00: 6,3 % (lo compartes con A)')
+    for (const s of recomendar(grafo, ['doom', 'tetris', 'the-legend-of-zelda'], { cuantos: 100 })) {
+      expect(s.camino.reduce((t, p) => t + Math.round(p.porcentaje * 10), 0)).toBe(1000)
+    }
   })
 })

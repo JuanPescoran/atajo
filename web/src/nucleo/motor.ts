@@ -15,6 +15,7 @@ export interface Grafo {
 export interface Paso extends Atributo {
   con: string
   aporte: number
+  porcentaje: number
 }
 export interface Sugerencia {
   id: string
@@ -112,6 +113,18 @@ function puntuar(grafo: Grafo, elegidos: readonly string[]): Map<number, Termino
   return terminos
 }
 
+/**
+ * Redondea a un decimal sin dejar de sumar 100 (restos mayores). Misma regla que en Python:
+ * q = piso(aporte·1e9 + 0,5); las décimas que faltan para 1000 van a los restos más grandes y, a igual resto, al que está antes.
+ */
+export function repartir(aportes: readonly number[]): number[] {
+  const enteros = aportes.map((a) => Math.floor(a * 1e9 + 0.5))
+  const decimas = enteros.map((q) => Math.floor(q / 1e8))
+  const porResto = enteros.map((_, i) => i).sort((a, b) => (enteros[b]! % 1e8) - (enteros[a]! % 1e8) || a - b)
+  for (const i of porResto.slice(0, 1000 - sumar(decimas))) decimas[i]!++
+  return decimas.map((d) => d / 10)
+}
+
 function caminar(grafo: Grafo, terminos: Termino[], puntaje: number, elegidos: readonly string[]): Paso[] {
   const pasos = terminos.map(([con, a, valor]) => ({
     ...grafo.claves[a - grafo.juegos.length]!,
@@ -119,12 +132,14 @@ function caminar(grafo: Grafo, terminos: Termino[], puntaje: number, elegidos: r
     aporte: (100 * valor) / puntaje,
   }))
   const redondo = (x: number) => Math.floor(x * 1e9 + 0.5)
-  return pasos.sort(
+  pasos.sort(
     (a, b) =>
       redondo(b.aporte) - redondo(a.aporte) ||
       comparar(clave(a), clave(b)) ||
       elegidos.indexOf(a.con) - elegidos.indexOf(b.con),
   )
+  const porcentajes = repartir(pasos.map((p) => p.aporte))
+  return pasos.map((paso, i) => ({ ...paso, porcentaje: porcentajes[i]! }))
 }
 
 /** Sugiere los juegos más parecidos (coseno sobre atributos) que comparten algo con los elegidos. */
@@ -184,5 +199,5 @@ const ETIQUETAS: Record<Tipo, string> = {
 /** Una línea en español para un paso del camino. */
 export function razon(paso: Paso, nombres: ReadonlyMap<string, string>): string {
   const quien = nombres.get(paso.con) ?? paso.con
-  return `${ETIQUETAS[paso.tipo]} ${paso.valor}: ${paso.aporte.toFixed(1).replace('.', ',')} % (lo compartes con ${quien})`
+  return `${ETIQUETAS[paso.tipo]} ${paso.valor}: ${paso.porcentaje.toFixed(1).replace('.', ',')} % (lo compartes con ${quien})`
 }

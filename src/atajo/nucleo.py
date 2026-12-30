@@ -80,13 +80,29 @@ def ordenar(grafo, puntos, cuantos):
     return elegidas
 
 
+def repartir(aportes):
+    """Redondea a un decimal sin dejar de sumar 100 (restos mayores). Misma regla en TypeScript.
+
+    Cada aporte pasa a un entero de milmillonésimas de punto, q = piso(aporte·1e9 + 0,5). Se toman las décimas
+    enteras de cada q y las que faltan para 1000 van a los restos más grandes; a igual resto, al que está antes."""
+    enteros = [math.floor(a * 1e9 + 0.5) for a in aportes]
+    decimas = [q // 100_000_000 for q in enteros]
+    por_resto = sorted(range(len(enteros)), key=lambda i: (-(enteros[i] % 100_000_000), i))
+    for i in por_resto[:1000 - sum(decimas)]:
+        decimas[i] += 1
+    return [d / 10 for d in decimas]
+
+
 def _camino(grafo, terminos, puntaje, elegidos):
     filas = []
     for e, a, valor in terminos:
         tipo, nombre = grafo["claves"][a - len(grafo["juegos"])]
         filas.append({"tipo": tipo, "valor": nombre, "con": e, "aporte": 100 * valor / puntaje})
-    return sorted(filas, key=lambda f: (-math.floor(f["aporte"] * 1e9 + 0.5), f"{f['tipo']}:{f['valor']}",
-                                        elegidos.index(f["con"])))
+    filas.sort(key=lambda f: (-math.floor(f["aporte"] * 1e9 + 0.5), f"{f['tipo']}:{f['valor']}",
+                              elegidos.index(f["con"])))
+    for fila, porcentaje in zip(filas, repartir([f["aporte"] for f in filas])):
+        fila["porcentaje"] = porcentaje
+    return filas
 
 
 def recomendar(grafo, elegidos, cuantos=10):
@@ -117,5 +133,5 @@ ETIQUETAS = {"saga": "saga", "genero": "género", "empresa": "estudio o editor",
 
 def razon(fila, nombres):
     """Una línea en español para un paso del camino."""
-    porcentaje = f"{fila['aporte']:.1f}".replace(".", ",")
+    porcentaje = f"{fila['porcentaje']:.1f}".replace(".", ",")
     return f"{ETIQUETAS[fila['tipo']]} {fila['valor']}: {porcentaje} % (lo compartes con {nombres[fila['con']]})"
