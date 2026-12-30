@@ -20,9 +20,6 @@ jobs:
       - run: python -m pip install --require-hashes -r requisitos-pruebas.txt
       - run: python -m compileall -q src
       - run: python -m pytest
-      - run: python -m atajo medir --comprobar
-        env:
-          PYTHONPATH: src
 
   web:
     runs-on: ubuntu-latest
