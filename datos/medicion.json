@@ -1,566 +1,628 @@
 {
+ "lambda": 0.6,
+ "cumple_la_regla": true,
  "parametros": {
-  "semillas": [
-   2026,
-   2027,
-   2028,
-   2029,
-   2030,
-   2031,
-   2032,
-   2033,
-   2034,
-   2035,
-   2036,
-   2037,
-   2038,
-   2039,
-   2040,
-   2041,
-   2042,
-   2043,
-   2044,
-   2045
-  ],
-  "semillas_validacion": [
-   3026,
-   3027,
-   3028,
-   3029,
-   3030,
-   3031,
-   3032,
-   3033,
-   3034,
-   3035,
-   3036,
-   3037,
-   3038,
-   3039,
-   3040,
-   3041,
-   3042,
-   3043,
-   3044,
-   3045
-  ],
-  "usuarios": 500,
-  "entrenamiento": 2000,
-  "por_usuario": 8,
-  "ocultos": 3,
+  "semilla": 2026,
+  "partes": 5,
+  "dados": 4,
+  "minimo": 8,
   "k": 10,
-  "juegos": 223
+  "remuestreos": 3000
  },
- "escenarios": {
-  "con_sesgo": {
-   "metodos": {
-    "atajo": {
-     "recall": {
-      "media": 0.0848,
-      "bajo": 0.066,
-      "alto": 0.116
-     },
-     "ndcg": {
-      "media": 0.0569,
-      "bajo": 0.0442,
-      "alto": 0.0855
-     }
-    },
-    "popularidad": {
-     "recall": {
-      "media": 0.3963,
-      "bajo": 0.3793,
-      "alto": 0.4147
-     },
-     "ndcg": {
-      "media": 0.3413,
-      "bajo": 0.3256,
-      "alto": 0.3571
-     }
-    },
-    "pagerank": {
-     "recall": {
-      "media": 0.0756,
-      "bajo": 0.0507,
-      "alto": 0.0993
-     },
-     "ndcg": {
-      "media": 0.0483,
-      "bajo": 0.0335,
-      "alto": 0.0647
-     }
-    },
-    "azar": {
-     "recall": {
-      "media": 0.0471,
-      "bajo": 0.0353,
-      "alto": 0.0587
-     },
-     "ndcg": {
-      "media": 0.0298,
-      "bajo": 0.0207,
-      "alto": 0.0363
-     }
-    }
+ "personas": {
+  "total": 8601,
+  "medidas": 1090
+ },
+ "juegos": 2112,
+ "por_parte": {
+  "mezcla": [
+   {
+    "lambda": 0.65,
+    "cumple": true
    },
-   "victorias": {
-    "atajo": {
-     "popularidad": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "pagerank": {
-      "recall": 15,
-      "ndcg": 16
-     },
-     "azar": {
-      "recall": 20,
-      "ndcg": 20
-     }
-    },
-    "popularidad": {
-     "atajo": {
-      "recall": 20,
-      "ndcg": 20
-     },
-     "pagerank": {
-      "recall": 20,
-      "ndcg": 20
-     },
-     "azar": {
-      "recall": 20,
-      "ndcg": 20
-     }
-    },
-    "pagerank": {
-     "atajo": {
-      "recall": 5,
-      "ndcg": 4
-     },
-     "popularidad": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "azar": {
-      "recall": 19,
-      "ndcg": 20
-     }
-    },
-    "azar": {
-     "atajo": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "popularidad": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "pagerank": {
-      "recall": 1,
-      "ndcg": 0
-     }
-    }
+   {
+    "lambda": 0.65,
+    "cumple": true
+   },
+   {
+    "lambda": 0.6,
+    "cumple": true
+   },
+   {
+    "lambda": 0.65,
+    "cumple": true
+   },
+   {
+    "lambda": 0.6,
+    "cumple": true
    }
+  ],
+  "mezcla_jugadores": [
+   {
+    "lambda": 0.65,
+    "cumple": true
+   },
+   {
+    "lambda": 0.6,
+    "cumple": true
+   },
+   {
+    "lambda": 0.6,
+    "cumple": true
+   },
+   {
+    "lambda": 0.65,
+    "cumple": true
+   },
+   {
+    "lambda": 0.6,
+    "cumple": true
+   }
+  ]
+ },
+ "metodos": {
+  "azar": {
+   "recall": {
+    "media": 0.0104,
+    "bajo": 0.0083,
+    "alto": 0.0128
+   },
+   "ndcg": {
+    "media": 0.0102,
+    "bajo": 0.008,
+    "alto": 0.0125
+   },
+   "distintos": 2099,
+   "conocidos": 0.4953
   },
-  "sin_sesgo": {
-   "metodos": {
-    "atajo": {
-     "recall": {
-      "media": 0.1202,
-      "bajo": 0.1073,
-      "alto": 0.1427
-     },
-     "ndcg": {
-      "media": 0.0846,
-      "bajo": 0.076,
-      "alto": 0.1
-     }
-    },
-    "popularidad": {
-     "recall": {
-      "media": 0.0698,
-      "bajo": 0.054,
-      "alto": 0.082
-     },
-     "ndcg": {
-      "media": 0.0469,
-      "bajo": 0.0379,
-      "alto": 0.0576
-     }
-    },
-    "pagerank": {
-     "recall": {
-      "media": 0.1046,
-      "bajo": 0.0927,
-      "alto": 0.1187
-     },
-     "ndcg": {
-      "media": 0.0681,
-      "bajo": 0.0596,
-      "alto": 0.0782
-     }
-    },
-    "azar": {
-     "recall": {
-      "media": 0.0449,
-      "bajo": 0.0367,
-      "alto": 0.054
-     },
-     "ndcg": {
-      "media": 0.0289,
-      "bajo": 0.0235,
-      "alto": 0.0359
-     }
-    }
+  "popular_jugadores": {
+   "recall": {
+    "media": 0.3103,
+    "bajo": 0.2986,
+    "alto": 0.3218
    },
-   "victorias": {
-    "atajo": {
-     "popularidad": {
-      "recall": 20,
-      "ndcg": 20
-     },
-     "pagerank": {
-      "recall": 20,
-      "ndcg": 20
-     },
-     "azar": {
-      "recall": 20,
-      "ndcg": 20
-     }
-    },
-    "popularidad": {
-     "atajo": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "pagerank": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "azar": {
-      "recall": 19,
-      "ndcg": 20
-     }
-    },
-    "pagerank": {
-     "atajo": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "popularidad": {
-      "recall": 20,
-      "ndcg": 20
-     },
-     "azar": {
-      "recall": 20,
-      "ndcg": 20
-     }
-    },
-    "azar": {
-     "atajo": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "popularidad": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "pagerank": {
-      "recall": 0,
-      "ndcg": 0
-     }
-    }
-   }
+   "ndcg": {
+    "media": 0.3205,
+    "bajo": 0.3077,
+    "alto": 0.3332
+   },
+   "distintos": 15,
+   "conocidos": 0.9916
   },
-  "con_sesgo_sin_contexto": {
-   "metodos": {
-    "atajo": {
-     "recall": {
-      "media": 0.0808,
-      "bajo": 0.0633,
-      "alto": 0.1227
-     },
-     "ndcg": {
-      "media": 0.0551,
-      "bajo": 0.0437,
-      "alto": 0.0841
-     }
-    },
-    "popularidad": {
-     "recall": {
-      "media": 0.4133,
-      "bajo": 0.3867,
-      "alto": 0.4367
-     },
-     "ndcg": {
-      "media": 0.3596,
-      "bajo": 0.3391,
-      "alto": 0.3829
-     }
-    },
-    "pagerank": {
-     "recall": {
-      "media": 0.076,
-      "bajo": 0.0567,
-      "alto": 0.0987
-     },
-     "ndcg": {
-      "media": 0.0494,
-      "bajo": 0.0353,
-      "alto": 0.0706
-     }
-    },
-    "azar": {
-     "recall": {
-      "media": 0.0456,
-      "bajo": 0.038,
-      "alto": 0.0513
-     },
-     "ndcg": {
-      "media": 0.0287,
-      "bajo": 0.0232,
-      "alto": 0.0347
-     }
-    }
+  "popular_resenas": {
+   "recall": {
+    "media": 0.2307,
+    "bajo": 0.2204,
+    "alto": 0.2412
    },
-   "victorias": {
-    "atajo": {
-     "popularidad": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "pagerank": {
-      "recall": 14,
-      "ndcg": 16
-     },
-     "azar": {
-      "recall": 20,
-      "ndcg": 20
-     }
-    },
-    "popularidad": {
-     "atajo": {
-      "recall": 20,
-      "ndcg": 20
-     },
-     "pagerank": {
-      "recall": 20,
-      "ndcg": 20
-     },
-     "azar": {
-      "recall": 20,
-      "ndcg": 20
-     }
-    },
-    "pagerank": {
-     "atajo": {
-      "recall": 6,
-      "ndcg": 4
-     },
-     "popularidad": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "azar": {
-      "recall": 20,
-      "ndcg": 20
-     }
-    },
-    "azar": {
-     "atajo": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "popularidad": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "pagerank": {
-      "recall": 0,
-      "ndcg": 0
-     }
-    }
-   }
+   "ndcg": {
+    "media": 0.2468,
+    "bajo": 0.2353,
+    "alto": 0.2588
+   },
+   "distintos": 13,
+   "conocidos": 0.9972
   },
-  "sin_sesgo_sin_contexto": {
-   "metodos": {
-    "atajo": {
-     "recall": {
-      "media": 0.1098,
-      "bajo": 0.0953,
-      "alto": 0.1247
-     },
-     "ndcg": {
-      "media": 0.0767,
-      "bajo": 0.0649,
-      "alto": 0.0862
-     }
-    },
-    "popularidad": {
-     "recall": {
-      "media": 0.0698,
-      "bajo": 0.06,
-      "alto": 0.0847
-     },
-     "ndcg": {
-      "media": 0.0453,
-      "bajo": 0.0372,
-      "alto": 0.0595
-     }
-    },
-    "pagerank": {
-     "recall": {
-      "media": 0.1044,
-      "bajo": 0.09,
-      "alto": 0.1153
-     },
-     "ndcg": {
-      "media": 0.069,
-      "bajo": 0.0569,
-      "alto": 0.0789
-     }
-    },
-    "azar": {
-     "recall": {
-      "media": 0.0461,
-      "bajo": 0.0367,
-      "alto": 0.0607
-     },
-     "ndcg": {
-      "media": 0.029,
-      "bajo": 0.0207,
-      "alto": 0.0364
-     }
-    }
+  "parecido": {
+   "recall": {
+    "media": 0.1173,
+    "bajo": 0.1092,
+    "alto": 0.1255
    },
-   "victorias": {
-    "atajo": {
-     "popularidad": {
-      "recall": 20,
-      "ndcg": 20
-     },
-     "pagerank": {
-      "recall": 16,
-      "ndcg": 18
-     },
-     "azar": {
-      "recall": 20,
-      "ndcg": 20
-     }
-    },
-    "popularidad": {
-     "atajo": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "pagerank": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "azar": {
-      "recall": 20,
-      "ndcg": 20
-     }
-    },
-    "pagerank": {
-     "atajo": {
-      "recall": 4,
-      "ndcg": 2
-     },
-     "popularidad": {
-      "recall": 20,
-      "ndcg": 20
-     },
-     "azar": {
-      "recall": 20,
-      "ndcg": 20
-     }
-    },
-    "azar": {
-     "atajo": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "popularidad": {
-      "recall": 0,
-      "ndcg": 0
-     },
-     "pagerank": {
-      "recall": 0,
-      "ndcg": 0
-     }
-    }
-   }
+   "ndcg": {
+    "media": 0.1212,
+    "bajo": 0.1125,
+    "alto": 0.13
+   },
+   "distintos": 1196,
+   "conocidos": 0.7263
+  },
+  "colaborativo": {
+   "recall": {
+    "media": 0.2691,
+    "bajo": 0.2571,
+    "alto": 0.2814
+   },
+   "ndcg": {
+    "media": 0.2823,
+    "bajo": 0.2695,
+    "alto": 0.2954
+   },
+   "distintos": 1095,
+   "conocidos": 0.8559
+  },
+  "mezcla": {
+   "recall": {
+    "media": 0.259,
+    "bajo": 0.2487,
+    "alto": 0.2701
+   },
+   "ndcg": {
+    "media": 0.2702,
+    "bajo": 0.2592,
+    "alto": 0.2821
+   },
+   "distintos": 472,
+   "conocidos": 0.9667
+  },
+  "mezcla_jugadores": {
+   "recall": {
+    "media": 0.315,
+    "bajo": 0.3036,
+    "alto": 0.3267
+   },
+   "ndcg": {
+    "media": 0.3309,
+    "bajo": 0.3188,
+    "alto": 0.3434
+   },
+   "distintos": 308,
+   "conocidos": 0.9651
   }
  },
- "variantes": [
+ "diferencias_ndcg": [
   {
-   "nombre": "sin plataforma ni d\u00e9cada",
-   "mejora": false,
-   "escenarios": {
-    "con_sesgo": {
-     "recall": {
-      "media": -0.012,
-      "bajo": -0.0533,
-      "alto": 0.0033,
-      "victorias": 3
-     },
-     "ndcg": {
-      "media": -0.008,
-      "bajo": -0.0402,
-      "alto": 0.0072,
-      "victorias": 4
-     }
-    },
-    "sin_sesgo": {
-     "recall": {
-      "media": -0.0169,
-      "bajo": -0.0307,
-      "alto": -0.004,
-      "victorias": 0
-     },
-     "ndcg": {
-      "media": -0.0118,
-      "bajo": -0.0198,
-      "alto": -0.0033,
-      "victorias": 0
-     }
-    }
+   "de": "mezcla",
+   "contra": "popular_resenas",
+   "media": 0.0234,
+   "bajo": 0.0118,
+   "alto": 0.0352
+  },
+  {
+   "de": "mezcla_jugadores",
+   "contra": "popular_jugadores",
+   "media": 0.0104,
+   "bajo": 0.0017,
+   "alto": 0.0192
+  },
+  {
+   "de": "mezcla",
+   "contra": "popular_jugadores",
+   "media": -0.0503,
+   "bajo": -0.0621,
+   "alto": -0.0382
+  },
+  {
+   "de": "parecido",
+   "contra": "popular_resenas",
+   "media": -0.1256,
+   "bajo": -0.1407,
+   "alto": -0.1105
+  },
+  {
+   "de": "mezcla",
+   "contra": "colaborativo",
+   "media": -0.0121,
+   "bajo": -0.0264,
+   "alto": 0.0014
+  }
+ ],
+ "curva": [
+  {
+   "lambda": 0.0,
+   "recall": {
+    "media": 0.1173,
+    "bajo": 0.1092,
+    "alto": 0.1255
+   },
+   "ndcg": {
+    "media": 0.1212,
+    "bajo": 0.1125,
+    "alto": 0.13
+   },
+   "distintos": 1196,
+   "conocidos": 0.7263,
+   "contra_popular": {
+    "media": -0.1256,
+    "bajo": -0.1407,
+    "alto": -0.1105
    }
   },
   {
-   "nombre": "rareza al cuadrado",
-   "mejora": false,
-   "escenarios": {
-    "con_sesgo": {
-     "recall": {
-      "media": -0.0077,
-      "bajo": -0.0167,
-      "alto": 0.0027,
-      "victorias": 3
-     },
-     "ndcg": {
-      "media": -0.005,
-      "bajo": -0.0109,
-      "alto": 0.0056,
-      "victorias": 1
-     }
-    },
-    "sin_sesgo": {
-     "recall": {
-      "media": -0.0141,
-      "bajo": -0.026,
-      "alto": -0.0053,
-      "victorias": 0
-     },
-     "ndcg": {
-      "media": -0.0089,
-      "bajo": -0.014,
-      "alto": -0.0025,
-      "victorias": 0
-     }
-    }
+   "lambda": 0.05,
+   "recall": {
+    "media": 0.1239,
+    "bajo": 0.1158,
+    "alto": 0.1323
+   },
+   "ndcg": {
+    "media": 0.1269,
+    "bajo": 0.1183,
+    "alto": 0.1359
+   },
+   "distintos": 1189,
+   "conocidos": 0.7405,
+   "contra_popular": {
+    "media": -0.1199,
+    "bajo": -0.1348,
+    "alto": -0.105
+   }
+  },
+  {
+   "lambda": 0.1,
+   "recall": {
+    "media": 0.1281,
+    "bajo": 0.1195,
+    "alto": 0.1368
+   },
+   "ndcg": {
+    "media": 0.132,
+    "bajo": 0.123,
+    "alto": 0.1413
+   },
+   "distintos": 1172,
+   "conocidos": 0.7525,
+   "contra_popular": {
+    "media": -0.1149,
+    "bajo": -0.1298,
+    "alto": -0.0998
+   }
+  },
+  {
+   "lambda": 0.15,
+   "recall": {
+    "media": 0.1341,
+    "bajo": 0.1254,
+    "alto": 0.143
+   },
+   "ndcg": {
+    "media": 0.1376,
+    "bajo": 0.1283,
+    "alto": 0.147
+   },
+   "distintos": 1167,
+   "conocidos": 0.7668,
+   "contra_popular": {
+    "media": -0.1092,
+    "bajo": -0.1241,
+    "alto": -0.0943
+   }
+  },
+  {
+   "lambda": 0.2,
+   "recall": {
+    "media": 0.1413,
+    "bajo": 0.1324,
+    "alto": 0.1501
+   },
+   "ndcg": {
+    "media": 0.1455,
+    "bajo": 0.1359,
+    "alto": 0.155
+   },
+   "distintos": 1140,
+   "conocidos": 0.7833,
+   "contra_popular": {
+    "media": -0.1014,
+    "bajo": -0.1164,
+    "alto": -0.0864
+   }
+  },
+  {
+   "lambda": 0.25,
+   "recall": {
+    "media": 0.1487,
+    "bajo": 0.1395,
+    "alto": 0.1578
+   },
+   "ndcg": {
+    "media": 0.1541,
+    "bajo": 0.144,
+    "alto": 0.164
+   },
+   "distintos": 1118,
+   "conocidos": 0.8015,
+   "contra_popular": {
+    "media": -0.0928,
+    "bajo": -0.1078,
+    "alto": -0.0777
+   }
+  },
+  {
+   "lambda": 0.3,
+   "recall": {
+    "media": 0.1576,
+    "bajo": 0.1483,
+    "alto": 0.1669
+   },
+   "ndcg": {
+    "media": 0.164,
+    "bajo": 0.154,
+    "alto": 0.174
+   },
+   "distintos": 1077,
+   "conocidos": 0.8198,
+   "contra_popular": {
+    "media": -0.0828,
+    "bajo": -0.0979,
+    "alto": -0.0678
+   }
+  },
+  {
+   "lambda": 0.35,
+   "recall": {
+    "media": 0.1696,
+    "bajo": 0.16,
+    "alto": 0.1789
+   },
+   "ndcg": {
+    "media": 0.1763,
+    "bajo": 0.166,
+    "alto": 0.1866
+   },
+   "distintos": 1041,
+   "conocidos": 0.8401,
+   "contra_popular": {
+    "media": -0.0705,
+    "bajo": -0.0852,
+    "alto": -0.0556
+   }
+  },
+  {
+   "lambda": 0.4,
+   "recall": {
+    "media": 0.1843,
+    "bajo": 0.1748,
+    "alto": 0.1937
+   },
+   "ndcg": {
+    "media": 0.1915,
+    "bajo": 0.1813,
+    "alto": 0.2017
+   },
+   "distintos": 976,
+   "conocidos": 0.8624,
+   "contra_popular": {
+    "media": -0.0553,
+    "bajo": -0.0698,
+    "alto": -0.0408
+   }
+  },
+  {
+   "lambda": 0.45,
+   "recall": {
+    "media": 0.1988,
+    "bajo": 0.1894,
+    "alto": 0.2084
+   },
+   "ndcg": {
+    "media": 0.2071,
+    "bajo": 0.1966,
+    "alto": 0.2177
+   },
+   "distintos": 901,
+   "conocidos": 0.8867,
+   "contra_popular": {
+    "media": -0.0397,
+    "bajo": -0.054,
+    "alto": -0.0255
+   }
+  },
+  {
+   "lambda": 0.5,
+   "recall": {
+    "media": 0.216,
+    "bajo": 0.2064,
+    "alto": 0.2262
+   },
+   "ndcg": {
+    "media": 0.2245,
+    "bajo": 0.2139,
+    "alto": 0.2354
+   },
+   "distintos": 807,
+   "conocidos": 0.9097,
+   "contra_popular": {
+    "media": -0.0223,
+    "bajo": -0.0358,
+    "alto": -0.0084
+   }
+  },
+  {
+   "lambda": 0.55,
+   "recall": {
+    "media": 0.2348,
+    "bajo": 0.2252,
+    "alto": 0.2457
+   },
+   "ndcg": {
+    "media": 0.2439,
+    "bajo": 0.233,
+    "alto": 0.2554
+   },
+   "distintos": 685,
+   "conocidos": 0.9345,
+   "contra_popular": {
+    "media": -0.0029,
+    "bajo": -0.0156,
+    "alto": 0.0101
+   }
+  },
+  {
+   "lambda": 0.6,
+   "recall": {
+    "media": 0.2508,
+    "bajo": 0.2406,
+    "alto": 0.2616
+   },
+   "ndcg": {
+    "media": 0.2611,
+    "bajo": 0.2502,
+    "alto": 0.2729
+   },
+   "distintos": 546,
+   "conocidos": 0.9564,
+   "contra_popular": {
+    "media": 0.0143,
+    "bajo": 0.0023,
+    "alto": 0.0264
+   }
+  },
+  {
+   "lambda": 0.65,
+   "recall": {
+    "media": 0.2658,
+    "bajo": 0.2556,
+    "alto": 0.2766
+   },
+   "ndcg": {
+    "media": 0.2762,
+    "bajo": 0.2651,
+    "alto": 0.2879
+   },
+   "distintos": 403,
+   "conocidos": 0.9732,
+   "contra_popular": {
+    "media": 0.0294,
+    "bajo": 0.0184,
+    "alto": 0.0406
+   }
+  },
+  {
+   "lambda": 0.7,
+   "recall": {
+    "media": 0.2801,
+    "bajo": 0.2692,
+    "alto": 0.2911
+   },
+   "ndcg": {
+    "media": 0.2909,
+    "bajo": 0.2796,
+    "alto": 0.3029
+   },
+   "distintos": 268,
+   "conocidos": 0.984,
+   "contra_popular": {
+    "media": 0.0441,
+    "bajo": 0.0342,
+    "alto": 0.0542
+   }
+  },
+  {
+   "lambda": 0.75,
+   "recall": {
+    "media": 0.2849,
+    "bajo": 0.2737,
+    "alto": 0.2962
+   },
+   "ndcg": {
+    "media": 0.2986,
+    "bajo": 0.2868,
+    "alto": 0.3107
+   },
+   "distintos": 147,
+   "conocidos": 0.9906,
+   "contra_popular": {
+    "media": 0.0517,
+    "bajo": 0.0432,
+    "alto": 0.0605
+   }
+  },
+  {
+   "lambda": 0.8,
+   "recall": {
+    "media": 0.2802,
+    "bajo": 0.2692,
+    "alto": 0.2916
+   },
+   "ndcg": {
+    "media": 0.2972,
+    "bajo": 0.2851,
+    "alto": 0.3095
+   },
+   "distintos": 94,
+   "conocidos": 0.994,
+   "contra_popular": {
+    "media": 0.0503,
+    "bajo": 0.0433,
+    "alto": 0.0577
+   }
+  },
+  {
+   "lambda": 0.85,
+   "recall": {
+    "media": 0.2772,
+    "bajo": 0.266,
+    "alto": 0.2889
+   },
+   "ndcg": {
+    "media": 0.2935,
+    "bajo": 0.2816,
+    "alto": 0.3059
+   },
+   "distintos": 56,
+   "conocidos": 0.9954,
+   "contra_popular": {
+    "media": 0.0467,
+    "bajo": 0.0409,
+    "alto": 0.0527
+   }
+  },
+  {
+   "lambda": 0.9,
+   "recall": {
+    "media": 0.267,
+    "bajo": 0.2561,
+    "alto": 0.2787
+   },
+   "ndcg": {
+    "media": 0.2859,
+    "bajo": 0.2739,
+    "alto": 0.2985
+   },
+   "distintos": 39,
+   "conocidos": 0.9964,
+   "contra_popular": {
+    "media": 0.0391,
+    "bajo": 0.0347,
+    "alto": 0.0434
+   }
+  },
+  {
+   "lambda": 0.95,
+   "recall": {
+    "media": 0.2531,
+    "bajo": 0.2421,
+    "alto": 0.2647
+   },
+   "ndcg": {
+    "media": 0.2743,
+    "bajo": 0.2625,
+    "alto": 0.2869
+   },
+   "distintos": 21,
+   "conocidos": 0.997,
+   "contra_popular": {
+    "media": 0.0275,
+    "bajo": 0.0241,
+    "alto": 0.0309
+   }
+  },
+  {
+   "lambda": 1.0,
+   "recall": {
+    "media": 0.2308,
+    "bajo": 0.2205,
+    "alto": 0.2412
+   },
+   "ndcg": {
+    "media": 0.2469,
+    "bajo": 0.2354,
+    "alto": 0.2589
+   },
+   "distintos": 13,
+   "conocidos": 0.9972,
+   "contra_popular": {
+    "media": 0.0001,
+    "bajo": -0.0002,
+    "alto": 0.0004
    }
   }
- ]
+ ],
+ "datos": {
+  "sha256_steam": "ed7af9b3a8f73561fa327a03ba719abb165fe36dd920ed28a33e40ebc03d10c2",
+  "sha256_jugadores": "bfa7e698bd8227ae7e836b63812af841cca1be932b063f133c173ad4e4200443",
+  "nombres_jugados": 3072,
+  "perdidos": 960
+ }
 }
