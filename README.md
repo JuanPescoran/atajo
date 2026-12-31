@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/JuanPescoran/atajo/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanPescoran/atajo/actions/workflows/ci.yml)
 
+> **Cerrado el 31 de diciembre de 2026.** La siguiente idea, encontrar un juego para todo un grupo, se midió antes de construirla con 80 grupos de jugadores reales de Steam. Encontró uno que ya le gustaba a la mitad en 47; pedírselo a Claude, en 52; la lista de los más conocidos, en 42. El código queda como referencia; [el detalle](docs/decisiones.md#por-qué-se-cerró).
+
 Escribes de 3 a 5 juegos de Steam que te gustaron y Atajo sugiere otros, con la razón exacta de cada uno; es para quien quiere descubrir algo sin crear una cuenta ni entregar su historial.
 
 Nació de un proyecto universitario en grupo. Esta versión está escrita desde cero.
