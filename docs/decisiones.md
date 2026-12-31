@@ -33,3 +33,9 @@
 | CSP solo en la versión compilada | El servidor de desarrollo de Vite inyecta código en línea | Permitir `unsafe-inline` |
 | El recorrido con Playwright queda fuera de CI | Necesita instalar un navegador | Instalarlo en cada ejecución |
 | Números con punto decimal y coma de miles | Así se escriben en el Perú | Coma decimal |
+
+## Por qué se cerró
+
+La regla se escribió antes de medir: acertar 1.5 veces lo que ya se puede hacer gratis, o fallar un tercio menos, y que no exista ya. La siguiente idea, encontrar un juego para todo un grupo, se midió antes de construirla con 80 grupos de jugadores reales de Steam. Encontró uno que ya le gustaba a la mitad en 47; pedírselo a Claude, en 52; la lista de los más conocidos, en 42.
+
+4 juegos por persona, grupos de 4 y de 7 con gustos cercanos, 5 sugeridos entre 925 juegos para jugar en grupo. El 94 % de lo sugerido estaba entre los 50 más conocidos. Límite: mide lo que ya jugaban, con datos de hace unos diez años. Una sola corrida.
